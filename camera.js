@@ -373,16 +373,30 @@
       }
       dial.update();
     }
-    function closeSheet() {
-      q('.dc-sheets').replaceChildren();sheetKind='';
-      opener?.focus({preventScroll:true});opener=null;
+    function closeSheet(immediate=false) {
+      const container=q('.dc-sheets');
+      const scrim=container?.querySelector('.dc-scrim');
+      sheetKind='';
+      const targetOpener=opener;opener=null;
+      if(!scrim||immediate||matchMedia('(prefers-reduced-motion:reduce)').matches){
+        container?.replaceChildren();
+        targetOpener?.focus({preventScroll:true});
+        return;
+      }
+      if(scrim.classList.contains('dc-closing'))return;
+      scrim.classList.add('dc-closing');
+      scrim.style.pointerEvents='none';
+      setTimeout(()=>{
+        if(scrim.isConnected)scrim.remove();
+        targetOpener?.focus({preventScroll:true});
+      },240);
     }
     function openSheet(kind) {
       if(!sheetKind) opener=document.activeElement;
       sheetKind=kind;
       const title={settings:'取景设置', films:'胶片预设',album:'最近照片'}[kind];
       const container=q('.dc-sheets');
-      container.innerHTML='<div class="dc-scrim"><section class="dc-sheet" role="dialog" aria-modal="true"><header><h2></h2><button type="button" data-cam="dismiss" aria-label="关闭">×</button></header><div class="dc-sheet-body"></div></section></div>';
+      container.innerHTML='<div class="dc-scrim"><section class="dc-sheet" role="dialog" aria-modal="true"><button type="button" class="dc-sheet-grabber" data-cam="dismiss" aria-label="收起面板"><i></i></button><header><h2></h2></header><div class="dc-sheet-body"></div></section></div>';
       q('.dc-sheet h2').textContent=title;q('.dc-sheet').setAttribute('aria-label',title);
       const body=q('.dc-sheet-body');
       const choice=(name,value,selected=false)=>{

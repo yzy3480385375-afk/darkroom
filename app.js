@@ -480,16 +480,22 @@
   }
   window.SnapseedLibraryBridge={init:initLibrary,persistCurrent:persistCurrentPhoto,selectPhotoById,selectBuiltin:(key,view='editor')=>selectPhotoById(window.SnapLibrary?.builtinId(key)||key,view)};
   function openEdit(view){returnView=state.view==='tools'?'tools':'editor';const before=snapshot();const tool=window.SnapToolsUI?.find(view);if(tool&&!tool.legacy){state.activeTool=tool.id;state.fx[tool.id]??=window.SnapToolsEngine.defaultsFor(tool.id);if(!state.fxOrder.includes(tool.id))state.fxOrder.push(tool.id);navigate('tool');}else{if(view==='auto')state.autoApplied=true;if(view==='local'&&!state.localPoint)state.localPoint={x:50,y:50};navigate(tool?.legacy||view);}editSnapshot=before;}
+  function dismissOverlay(scrim,onDone){
+    if(!scrim||scrim.classList.contains('snap-closing'))return;
+    if(matchMedia('(prefers-reduced-motion:reduce)').matches){scrim.remove();onDone?.();return;}
+    scrim.classList.add('snap-closing');scrim.style.pointerEvents='none';
+    setTimeout(()=>{if(scrim.isConnected)scrim.remove();onDone?.();},200);
+  }
   function showPhotoOptions(){
     root.querySelector('.snap-menu-scrim')?.remove();
     const scrim=document.createElement('div');scrim.className='snap-menu-scrim';
-    scrim.innerHTML=`<section class="snap-photo-menu" role="dialog" aria-modal="true" aria-labelledby="snap-options-title"><div class="snap-menu-heading"><h2 id="snap-options-title">照片选项</h2>${btn('dismiss-menu','关闭照片选项','close','icon-only')}</div><button data-action="view-original">${icon('compare')}<span>查看原图<small>对比拍摄时的原始效果</small></span>${icon('chevron_right')}</button><button data-action="sort">${icon('grid_view')}<span>自定义常用工具<small>按照习惯调整工具顺序</small></span>${icon('chevron_right')}</button><button data-action="album">${icon('photo_library')}<span>更换照片<small>从相册中选择其他照片</small></span>${icon('chevron_right')}</button></section>`;
+    scrim.innerHTML=`<section class="snap-photo-menu" role="dialog" aria-modal="true" aria-labelledby="snap-options-title"><div class="snap-menu-heading"><h2 id="snap-options-title">照片选项</h2></div><button data-action="view-original">${icon('compare')}<span>查看原图<small>对比拍摄时的原始效果</small></span>${icon('chevron_right')}</button><button data-action="sort">${icon('grid_view')}<span>自定义常用工具<small>按照习惯调整工具顺序</small></span>${icon('chevron_right')}</button><button data-action="album">${icon('photo_library')}<span>更换照片<small>从相册中选择其他照片</small></span>${icon('chevron_right')}</button></section>`;
     if(window.SnapLibrary?.get(state.photo.id)){
       const item=document.createElement('button');
       item.className='snap-delete-action';item.dataset.action='ask-delete-photo';item.dataset.photoId=state.photo.id;item.textContent='删除照片';
       scrim.querySelector('section').append(item);
     }
-    root.append(scrim);scrim.addEventListener('click',ev=>{if(ev.target===scrim)scrim.remove()});scrim.addEventListener('keydown',ev=>{if(ev.key==='Escape')scrim.remove()});scrim.querySelector('[data-action="dismiss-menu"]').focus();
+    root.append(scrim);scrim.addEventListener('click',ev=>{if(ev.target===scrim)dismissOverlay(scrim)});scrim.addEventListener('keydown',ev=>{if(ev.key==='Escape')dismissOverlay(scrim)});scrim.querySelector('button[data-action]')?.focus();
   }
   function askToDelete(photoId){
     const library=window.SnapLibrary,photo=library?.get(photoId);
@@ -504,8 +510,10 @@
     root.append(scrim);
     const cancel=scrim.querySelector('[data-action="cancel-delete"]'),confirm=scrim.querySelector('[data-action="confirm-delete"]');
     const close=()=>{
-      scrim.remove();siblings.forEach(node=>{node.inert=false;});
-      (trigger?.isConnected?trigger:root.querySelector('[data-action="photo-options"]'))?.focus({preventScroll:true});
+      dismissOverlay(scrim,()=>{
+        siblings.forEach(node=>{node.inert=false;});
+        (trigger?.isConnected?trigger:root.querySelector('[data-action="photo-options"]'))?.focus({preventScroll:true});
+      });
     };
     cancel.focus({preventScroll:true});
     cancel.onclick=close;

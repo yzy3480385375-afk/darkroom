@@ -9,9 +9,12 @@
   function close(restoreFocus=false) {
     if(!active)return;
     const {sheet,opener,controller}=active;
-    active=null;controller.abort();sheet.remove();
+    active=null;controller.abort();
     opener.setAttribute('aria-expanded','false');
     if(restoreFocus&&opener.isConnected)opener.focus({preventScroll:true});
+    if(matchMedia('(prefers-reduced-motion:reduce)').matches){sheet.remove();return;}
+    sheet.classList.add('snap-closing');sheet.style.pointerEvents='none';
+    setTimeout(()=>{if(sheet.isConnected)sheet.remove();},220);
   }
   function open({state,root,icon,createBlob,navigate}){
     if(active)close();
@@ -22,7 +25,7 @@
     sheet.setAttribute('aria-labelledby','editor-export-title');
     const controller=new AbortController(),signal=controller.signal;
     active={sheet,opener,controller};
-    sheet.innerHTML='<header><h2 id="editor-export-title">导出参数</h2><button type="button" data-close-panel aria-label="收起导出参数">×</button></header>'+
+    sheet.innerHTML='<header><h2 id="editor-export-title">导出参数</h2></header>'+
       Object.entries(options).map(([key,[label]])=>'<div class="snap-output-row"><span>'+label+'</span><button type="button" data-setting="'+key+'" aria-controls="options-'+key+'" aria-expanded="false" aria-label="'+label+'"><b></b><i aria-hidden="true"></i></button><div class="snap-output-choices" role="group" aria-label="'+label+'" id="options-'+key+'" hidden></div></div>').join('')+
       '<p role="status" hidden></p><button type="button" data-export-photo aria-live="polite"><span class="snap-output-face">'+icon('download')+'<b>导出图片</b></span>'+
       '<svg class="snap-output-check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7" pathLength="1"/></svg></button>';
