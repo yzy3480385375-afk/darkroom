@@ -1,0 +1,99 @@
+[data-sort-screen] {
+  --sort-paper: #151617;
+  --sort-panel: #222325;
+  --sort-ink: #F4F1E8;
+  --sort-muted: #A6A49D;
+  --sort-line: #3B3C3E;
+  --sort-accent: #FFC56D;
+  --sort-deep: #FFC56D;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--sort-paper);
+  color: var(--sort-ink);
+  font: 14px/1.45 -apple-system, BlinkMacSystemFont, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+[data-sort-screen] *, [data-sort-screen] *::before, [data-sort-screen] *::after { box-sizing: border-box; }
+[data-sort-screen] button { font: inherit; color: inherit; cursor: pointer; -webkit-appearance: none; appearance: none; touch-action: manipulation; }
+[data-sort-screen] button:disabled { cursor: default; opacity: .24; }
+[data-sort-screen] button:focus-visible, [data-sort-screen] [data-tool-id]:focus-visible { outline: 2px solid var(--sort-deep); outline-offset: 2px; }
+[data-sort-screen] .snapsort-appbar { display: flex; align-items: center; gap: 6px; flex: 0 0 54px; padding: 4px 12px; }
+[data-sort-screen] .snapsort-title { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
+[data-sort-screen] .snapsort-icon { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; width: 24px; height: 24px; font-size: 23px; line-height: 1; }
+[data-sort-screen] .snapsort-icon svg { display: block; width: 100%; height: 100%; }
+[data-sort-screen] .snapsort-icon-button { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 10px; border: 0; background: transparent; border-radius: 12px; }
+[data-sort-screen] .snapsort-content { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 8px 16px 16px; scrollbar-width: thin; }
+[data-sort-screen] .snapsort-help { margin: 0 0 12px; color: var(--sort-muted); font-size: 12px; line-height: 19px; }
+[data-sort-screen] .snapsort-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 2px 10px; }
+[data-sort-screen] .snapsort-section-head h2 { margin: 0; font-size: 15px; font-weight: 700; }
+[data-sort-screen] .snapsort-section-head > span { color: var(--sort-muted); font-size: 12px; }
+[data-sort-screen] .snapsort-list { position: relative; display: flex; flex-direction: column; gap: 6px; width: 100%; padding: 0; isolation: isolate; }
+[data-sort-screen] .snapsort-row { position: relative; display: grid; grid-template-columns: 32px 28px minmax(0, 1fr) 44px; align-items: center; column-gap: 12px; flex: 0 0 56px; min-height: 56px; width: 100%; padding: 4px 8px 4px 12px; border: 1px solid var(--sort-line); border-radius: 14px; background: var(--sort-panel); outline: none; }
+[data-sort-screen] .snapsort-row:focus-within { border-color: #B88748; }
+[data-sort-screen] .snapsort-handle { display: inline-flex; width: 44px; height: 44px; align-items: center; justify-content: center; padding: 10px; border: 0; border-radius: 10px; background: transparent; color: var(--sort-muted); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+[data-sort-screen] .snapsort-handle:hover { background: #373027; }
+[data-sort-screen] .snapsort-tool-icon { color: var(--sort-ink); }
+[data-sort-screen] .snapsort-tool-text { display: flex; flex-direction: column; justify-content: center; min-width: 0; gap: 1px; }
+[data-sort-screen] .snapsort-tool-name { font-size: 16px; font-weight: 650; line-height: 23px; white-space: nowrap; }
+[data-sort-screen] .snapsort-position { color: var(--sort-muted); font-size: 11px; line-height: 16px; white-space: nowrap; }
+[data-sort-screen] .snapsort-row-actions { position: absolute; z-index: 20; right: 6px; top: calc(100% + 5px); display: flex; align-items: center; gap: 2px; width: 174px; padding: 4px; border: 1px solid var(--sort-line); border-radius: 12px; background: var(--sort-panel); box-shadow: 0 10px 30px #0008; }
+[data-sort-screen] .snapsort-row-actions[hidden] { display: none !important; }
+[data-sort-screen] .snapsort-row-actions.snapsort-actions-above { top: auto; bottom: calc(100% + 5px); }
+[data-sort-screen] .snapsort-actions-open { z-index: 15; }
+[data-sort-screen] .snapsort-move-button { display: flex; align-items: center; justify-content: center; gap: 3px; width: 80px; height: 44px; padding: 7px; border: 0; border-radius: 10px; background: transparent; color: var(--sort-deep); font-size: 13px; }
+[data-sort-screen] .snapsort-move-button:hover:not(:disabled) { background: #373027; }
+[data-sort-screen] .snapsort-move-button .snapsort-icon { width: 21px; height: 21px; }
+[data-sort-screen] .snapsort-arrow-up { transform: rotate(180deg); }
+[data-sort-screen] .snapsort-placeholder { flex: 0 0 auto; width: 100%; min-height: 0; border: 1.5px dashed #E6AC5C; border-radius: 14px; background: #30291F; }
+[data-sort-screen] .snapsort-row-dragging { z-index: 5; cursor: grabbing; border-color: #FFC56D; background: #312A21; box-shadow: 0 13px 28px #0009, 0 0 0 1px #FFC56D24; will-change: transform; }
+[data-sort-screen] .snapsort-row-dragging .snapsort-handle { cursor: grabbing; }
+[data-sort-screen].snapsort-is-dragging, [data-sort-screen].snapsort-is-dragging * { user-select: none; -webkit-user-select: none; }
+[data-sort-screen] .snapsort-feedback { min-height: 19px; margin: 14px 2px 0; color: var(--sort-muted); font-size: 12px; line-height: 19px; }
+[data-sort-screen][data-modified='true'] .snapsort-feedback { color: var(--sort-deep); font-weight: 600; }
+[data-sort-screen] .snapsort-footer { display: flex; align-items: flex-start; gap: 12px; flex: 0 0 76px; padding: 10px 16px 18px; border-top: 1px solid var(--sort-line); background: var(--sort-paper); }
+[data-sort-screen] .snapsort-button { display: inline-flex; justify-content: center; align-items: center; gap: 7px; height: 46px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; font-size: 14px; font-weight: 700; }
+[data-sort-screen] .snapsort-cancel { flex: 0 0 92px; border: 1px solid var(--sort-line); background: var(--sort-panel); color: var(--sort-muted); }
+[data-sort-screen] .snapsort-save { flex: 1 1 auto; min-width: 0; background: var(--sort-accent); color: #20170B; }
+[data-sort-screen] .snapsort-save .snapsort-icon { width: 20px; height: 20px; }
+[data-sort-screen] .snapsort-button:active, [data-sort-screen] .snapsort-move-button:active:not(:disabled) { filter: brightness(.96); }
+[data-sort-screen] .snapsort-sr-only { position: absolute !important; width: 1px !important; height: 1px !important; margin: -1px !important; padding: 0 !important; overflow: hidden !important; clip: rect(0,0,0,0) !important; white-space: nowrap !important; border: 0 !important; }
+@media (max-height: 680px) {
+  [data-sort-screen] .snapsort-appbar { flex-basis: 54px; padding-top: 4px; padding-bottom: 4px; }
+  [data-sort-screen] .snapsort-content { padding-top: 4px; padding-bottom: 10px; }
+  [data-sort-screen] .snapsort-help { margin-bottom: 12px; font-size: 12px; line-height: 18px; }
+  [data-sort-screen] .snapsort-section-head { margin-bottom: 8px; }
+  [data-sort-screen] .snapsort-list { gap: 6px; }
+  [data-sort-screen] .snapsort-row { flex-basis: 56px; min-height: 56px; padding-top: 4px; padding-bottom: 4px; }
+  [data-sort-screen] .snapsort-feedback { margin-top: 10px; }
+  [data-sort-screen] .snapsort-footer { flex-basis: 76px; padding-top: 10px; padding-bottom: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-sort-screen] *, [data-sort-screen] *::before, [data-sort-screen] *::after { scroll-behavior: auto !important; }
+}
+
+[data-sort-screen] .snapsort-rank { display: flex; width: 30px; height: 30px; align-items: center; justify-content: center; border-radius: 8px; background: #303133; color: var(--sort-muted); font-size: 12px; font-weight: 700; }
+[data-sort-screen] .snapsort-order-preview { display: flex; align-items: center; min-height: 42px; margin: 0 0 14px; padding: 10px 12px; border-radius: 10px; background: #282725; color: #D2C9B9; font-size: 12px; font-weight: 600; line-height: 20px; white-space: nowrap; }
+[data-sort-screen][data-modified='true'] .snapsort-order-preview { background: #332B21; color: var(--sort-deep); }
+
+/* The darkroom palette is local: it cannot inherit the previous light/green theme. */
+[data-sort-screen] .snapsort-order-preview { border: 1px solid #403B34; box-shadow: inset 2px 0 0 #766248; transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease; }
+[data-sort-screen][data-modified='true'] .snapsort-order-preview { border-color: #685033; box-shadow: inset 2px 0 0 #FFC56D; }
+[data-sort-screen] .snapsort-row { transition: border-color 140ms ease, background-color 140ms ease; }
+[data-sort-screen] .snapsort-row-dragging .snapsort-tool-icon, [data-sort-screen] .snapsort-row-dragging .snapsort-handle { color: #FFC56D; }
+[data-sort-screen] .snapsort-row-dragging .snapsort-rank { background: #FFC56D; color: #21180B; }
+[data-sort-screen] .snapsort-row-actions { border-color: #5F4C33; background: #292725; }
+[data-sort-screen] .snapsort-handle, [data-sort-screen] .snapsort-icon-button { color: #C7C1B7; }
+[data-sort-screen] .snapsort-handle:hover, [data-sort-screen] .snapsort-icon-button:hover { color: #FFC56D; }
+[data-sort-screen] .snapsort-save { box-shadow: 0 2px 8px #0004; }
+[data-sort-screen] .snapsort-save:hover { background: #FFD18B; }
+@media (prefers-reduced-motion: reduce) {
+  [data-sort-screen] *, [data-sort-screen] *::before, [data-sort-screen] *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; }
+}
+
+[data-sort-screen] .snapsort-icon svg { fill: currentColor; }
+[data-sort-screen] .snapsort-row .snapsort-handle { color: #D9D3C7; }

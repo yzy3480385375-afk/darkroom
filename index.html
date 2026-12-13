@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>照片暗房 · Darkroom</title>
+  <link rel="stylesheet" href="./app.css">
+  <link rel="stylesheet" href="./sort.css">
+  <link rel="stylesheet" href="./darkroom.css">
+  <link rel="stylesheet" href="./motion.css">
+  <link rel="stylesheet" href="./tools-expanded.css">
+  <link rel="stylesheet" href="./library.css">
+  <link rel="stylesheet" href="./camera.css">
+  <style>
+    * { box-sizing: border-box; }
+    html,body { height:100%; margin:0; }
+    body { display:grid; place-items:center; background:#101112; color:#f4f1e8; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC",sans-serif; }
+    #phone-shell { width:min(100%,440px); height:min(100dvh,956px); min-height:0; display:flex; flex-direction:column; overflow:hidden; background:#171717; }
+    #phone-shell::after { content:""; width:126px; height:4px; flex:none; margin:9px auto; border-radius:4px; background:#eee; }
+    #device-status, #phone-shell:has(.dcam) #device-status { display:flex; align-items:center; justify-content:space-between; height:max(44px,env(safe-area-inset-top)); flex:none; padding:0 28px; color:#f4f4f4; font:650 14px -apple-system,BlinkMacSystemFont,sans-serif; font-variant-numeric:tabular-nums; }
+    .dcam .dc-head { height:52px; flex-basis:52px; padding-inline:12px; }
+    .dcam .dc-window { margin-inline:10px; }
+    .dcam .dc-sheet { padding-bottom:24px; }
+    .dcam .dc-film b { background:#414141; color:white; }
+    @media (min-aspect-ratio:1/1) and (min-width:600px) {
+      #phone-shell { width:min(440px, max(354px,46.03dvh)); border-radius:0; }
+    }
+    #device-status span:last-child { display:flex; align-items:center; gap:4px; }
+    #device-status svg { width:15px; height:15px; fill:currentColor; }
+    #root { flex:1; min-height:0; width:100%; overflow:hidden; position:relative; }
+  </style>
+  <script src="./icons.js"></script>
+<style>.snap-editor-export .snap-output-row>button[data-setting]{background:transparent!important}</style>
+</head>
+<body>
+  <div id="phone-shell">
+    <div id="device-status" aria-hidden="true"><span>9:41</span><span id="system-symbols"></span></div>
+    <main id="root" aria-label="照片暗房 手机交互原型"></main>
+    <div id="snap-feedback" role="status" aria-live="polite" aria-atomic="true"></div>
+  </div>
+  <script>document.getElementById('system-symbols').innerHTML=['signal_cellular_alt','wifi','battery_full'].map(function(key){return window.ICONS[key]}).join('');</script>
+  <script src="./sort.js"></script>
+  <script src="./motion.js"></script>
+  <script data-photo-engine src="./tools-engine.js"></script>
+  <script src="./preview-renderer.js"></script>
+  <script src="./tools-ui.js"></script>
+  <script src="./camera.js"></script>
+  <script src="./library.js"></script>
+  <script src="./output-panel.js"></script>
+  <script src="./entry.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

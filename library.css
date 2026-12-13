@@ -1,0 +1,16 @@
+.snap-library-storage-note { flex:none; margin:0 17px 10px; padding:8px 10px; color:#d4ba8f; background:#30291f; border:1px solid #54432a; border-radius:7px; font-size:10px; line-height:1.6; }
+.snap-import-screen { display:flex; flex-direction:column; align-items:stretch; justify-content:center; flex:1; min-height:0; padding:28px; text-align:center; }
+.snap-import-symbol { color:#ffc56d; margin:0 auto 22px; width:76px; height:76px; display:flex; align-items:center; justify-content:center; border:1px solid #51483b; border-radius:21px; background:#2c2822; }
+.snap-import-symbol>.snap-icon { width:38px; height:38px; }
+.snap-import-screen h2 { margin:0 0 12px; font-size:21px; font-weight:600; }
+.snap-import-screen>p { color:#a5a5a0; font-size:12px; line-height:1.9; margin:0 0 26px; }
+.snap-import-screen>.snap-btn { min-height:46px; margin-bottom:11px; }
+.snap-import-screen>p.snap-import-status { min-height:40px; margin:17px 0 0; font-size:11px; color:#b7b4aa; white-space:pre-line; max-height:128px; overflow:auto; }
+.snap-hero-caption { gap:12px; }
+.snap-hero-caption>div { flex:1; min-width:0; }
+.snap-hero-caption h2 { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.snap-hero-continue { flex:none; white-space:nowrap; }
+/* Contact sheet owns vertical gestures inside a small or transformed iframe. */
+.snap-album-collection { touch-action:pan-y; overflow-anchor:none; -webkit-overflow-scrolling:touch; }
+.snap-album-hero,.snap-album-photo { touch-action:pan-y; -webkit-user-select:none; user-select:none; }
+.snap-album-hero>img,.snap-album-photo>img { -webkit-user-drag:none; user-select:none; pointer-events:none; }
