@@ -1,12 +1,13 @@
 /* Page 12 — use the prototype's single 440 × 956 coordinate space. */
 :root{--bg:#161616;--text:#f5f5f5;--muted:#aaa;--amber:#fff;--surface:#232323;--surface-2:#292929;--surface-3:#383838;--ease-ios:cubic-bezier(.22,.8,.2,1)}
-body{background:black;overscroll-behavior:none}
-.app{width:440px;height:956px;max-width:none;max-height:none;flex:none;transform:scale(var(--scale));touch-action:manipulation}
+html,body{background:black;overscroll-behavior:none;font-family:"Inter",-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","PingFang SC","Noto Sans SC","Apple SD Gothic Neo","Noto Sans KR",sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+[hidden]{display:none!important}
+.app{width:440px;height:956px;max-width:none;max-height:none;flex:none;transform:scale(var(--scale));transform-origin:center center;touch-action:manipulation}
 button,input{font-family:inherit}
 button{cursor:pointer}
 .screen,.screen.active{transform:none;transition:none}
 .screen:not(.active){visibility:hidden}
-.status-bar{height:62px;padding:0 46px 0 64px;font-size:17px}
+.status-bar{height:62px;padding:0 40px;font-size:17px}
 .nav-bar{position:absolute;top:66px;left:0;right:0;height:48px;padding:0 6px;z-index:4}
 .nav-group{gap:4px}.icon-btn{width:44px;height:44px;background:transparent}
 .pill-btn{background:transparent;border:none;font-size:14px}
@@ -18,7 +19,7 @@ button{cursor:pointer}
 .aura-bg>*,.launch-sub,.lang-pill>:not(#welcomeLangText){display:none}
 #screen-launch .aura-bg{transform:translateY(42px) scale(.53);mask-image:radial-gradient(ellipse,#000 45%,transparent 69%)}
 #screen-auth .aura-bg{top:37px}
-.launch-title,.welcome-card h1{font-family:'Songti SC','Noto Serif SC','SimSun',serif;letter-spacing:0;font-weight:600}
+.launch-title,.welcome-card h1{font-family:"Noto Serif SC","Songti SC","STSong",Georgia,serif;letter-spacing:0;font-weight:600}
 .launch-title{position:absolute;inset:466px 0 auto;text-align:center;transform:none;font-size:42px}
 .lang-pill,.screen.active .lang-pill{position:absolute;top:66px;right:16px;width:144px;height:48px;padding:0;justify-content:center;font-size:14px;background:#232327;opacity:1;transform:none;transition:none}
 .welcome-card,.screen.active .welcome-card,.auth-card{position:absolute;inset:auto 16px 38px;margin:0;padding:26px;background:#232323;border:none;border-radius:20px;transform:none;opacity:1;transition:none}
@@ -29,16 +30,19 @@ button{cursor:pointer}
 .field-box{background:#29292c;height:80px;border-radius:12px;margin:0 0 8px;padding:10px 16px}.field-label{font-size:13px}.field-input{font-size:17px}
 .auth-links{margin:24px 0}.text-link{font-size:15px}.auth-foot{text-align:left;font-size:14px;margin:14px 0 0}.divider-or{margin:12px 0}
 #btnAuthBack{background:#232323;border-radius:50%;margin-left:10px}
-.album-scroll{position:absolute;inset:126px 0 116px;padding:0 20px;overflow-y:auto}
-.album-header{height:46px;margin:0 18px 18px;align-items:baseline}.album-header h1{font-size:28px;font-weight:600}
-.hero-card{height:230px;border-radius:20px;margin:0}.hero-badge,.hero-title,.tile-edited-dot{display:none}.hero-bottom{justify-content:flex-end;bottom:22px}.hero-cta{color:white;font-size:14px;background:none}
-.section-bar{margin:20px 12px 12px;height:24px}.section-bar h3{font-weight:500;font-size:16px}
+#screen-album .nav-bar{padding:0 12px}
+#btnAlbumManage{font-size:15px;font-weight:500}
+.album-scroll{position:absolute;inset:122px 0 116px;padding:0 20px;overflow-y:auto}
+.album-header{height:44px;margin:0 4px 16px;align-items:baseline}.album-header h1{font-size:28px;font-weight:600;letter-spacing:-.01em}
+.hero-card{height:230px;border-radius:20px;margin:0}.hero-badge,.hero-title,.tile-edited-dot{display:none}.hero-bottom{justify-content:flex-end;bottom:18px;right:18px}.hero-cta{color:white;font-size:14px;font-weight:500;background:none;display:inline-flex;align-items:center;gap:6px;text-shadow:0 1px 8px rgba(0,0,0,.72)}
+.section-bar{margin:20px 4px 12px;height:24px}.section-bar h3{font-weight:500;font-size:16px}
 .photo-grid{gap:10px}.photo-tile{border:0;border-radius:12px;height:111px;aspect-ratio:auto}
 .album-dock{position:absolute;bottom:0;width:100%;height:116px;background:#161616;padding:14px 20px 48px;gap:10px}
-#albumNormalDock button{flex:1!important;display:flex;align-items:center;justify-content:center;gap:10px}
-#btnOpenCamera{background:#282828}#btnAlbumGuide{font-size:16px;border:1.8px solid white;border-radius:50%;width:19px;height:19px;padding:0;margin:0 14px}
+#albumNormalDock button{flex:1!important;display:flex;align-items:center;justify-content:center;gap:9px;font-weight:600}
+#btnOpenCamera{background:#282828}
 #screen-camera{background:#242424}
-#btnCamSample{position:absolute;left:50%;transform:translateX(-50%);background:#111;width:108px;height:36px!important;font-size:13px!important}
+#btnCamSample{position:absolute;left:50%;transform:translateX(-50%);background:#111;width:auto;min-width:108px;padding:0 14px;gap:6px;height:36px!important;font-size:13px!important;white-space:nowrap}
+video.vf-photo{width:100%;height:100%;object-fit:cover;display:block}
 #btnCamSettings{background:#313131;border-radius:50%;width:40px;height:40px;margin-right:2px}
 .pro-toggle{width:72px;height:34px;margin-left:18px;background:#111}.pro-knob,.pro-toggle.on .pro-knob{width:46px;height:30px;background:#363636;color:#eee}
 .vf-wrap{position:absolute;inset:144px 12px auto;padding:0;height:508px}.viewfinder{border-radius:24px}
@@ -104,11 +108,14 @@ button{cursor:pointer}
 .ok-badge,.meta-row span{display:none}.export-fn{font-size:22px;font-weight:500}
 .meta-list{flex-direction:row;gap:6px}.meta-row{padding:0;height:20px;background:none;color:#bbb;font-size:14px}.meta-row strong{font-weight:400}.meta-row+.meta-row:before{content:'·';margin-right:6px}
 .export-bottom{position:absolute;left:20px;right:20px;margin:0;top:544px}
-.sheet{background:#282828;transition:transform var(--duration,250ms) var(--curve,var(--ease-ios)),opacity .18s}
+.sheet{background:#282828;opacity:0;visibility:hidden;transition:transform var(--duration,250ms) var(--curve,var(--ease-ios)),opacity .2s ease,visibility 0s linear .26s}
+.sheet.open{opacity:1;visibility:visible;transition:transform var(--duration,250ms) var(--curve,var(--ease-ios)),opacity .18s ease,visibility 0s}
 .sheet-grabber{touch-action:none}
-#sheetPicker.import,#sheetCustomTools,#sheetAccount{height:100%;padding-top:90px;border:0;border-radius:0;background:#161616;overflow:auto}
-#sheetPicker.import .sheet-grabber,#sheetCustomTools .sheet-grabber,#sheetAccount .sheet-grabber{position:absolute;left:16px;top:70px;width:44px;height:40px}
-#sheetPicker.import .sheet-grabber:before,#sheetCustomTools .sheet-grabber:before,#sheetAccount .sheet-grabber:before{content:'‹';height:36px;color:white;background:none;font-size:28px}
+#sheetPicker.import,#sheetCustomTools,#sheetAccount{height:100%;padding:124px 20px 36px;border:0;border-radius:0;background:#161616;overflow:auto}
+#sheetPicker.import .sheet-grabber,#sheetCustomTools .sheet-grabber,#sheetAccount .sheet-grabber{position:absolute;left:10px;top:66px;width:44px;height:44px;margin:0;background:transparent!important;border-radius:50%;display:flex;align-items:center;justify-content:center}
+#sheetPicker.import .sheet-grabber:before,#sheetCustomTools .sheet-grabber:before,#sheetAccount .sheet-grabber:before{position:static!important;inset:auto!important;content:'‹';line-height:1;height:auto;color:#f5f5f5;background:none;font-size:32px}
+#sheetPicker.import .sheet-head,#sheetCustomTools .sheet-head,#sheetAccount .sheet-head{margin:0 0 18px 8px}
+#sheetPicker.import .sheet-head h3,#sheetCustomTools .sheet-head h3,#sheetAccount .sheet-head h3{font-size:26px;font-weight:600}
 .keyboard12{position:absolute;bottom:0;left:0;right:0;z-index:25;padding:10px 6px 38px;background:#29292b;transform:translateY(100%);transition:transform var(--keyboard-time,320ms) var(--ease-ios)}
 .keyboard12.open{transform:none}.keyboard12 div{display:flex;justify-content:center;gap:5px;margin:0 0 9px}
 .keyboard12 button{font-size:20px;color:white;background:#5b5b5d;border:none;width:38px;border-radius:6px;height:48px;box-shadow:0 1px 0 black;padding:0}
@@ -145,8 +152,11 @@ button{cursor:pointer}
 .launch-title{margin:0;line-height:56px}
 .pro-chip.active span,.pro-chip.active b{color:#161616}.pro-chip.active,.pro-toggle.on{border-color:#4a4a4a}
 .pro-toggle.on{background:#111}.pro-chip{border-radius:7px;box-shadow:none}
-.icon-btn{border:none}.icon-btn svg{width:23px;height:23px}
-#btnEdMore{font-size:22px}#btnAccount svg{border:2px solid white;border-radius:50%;width:19px;height:19px}
+.icon-btn{border:none}.icon-btn svg{width:22px;height:22px}
+#btnEdMore{font-size:22px}
+.custom-tools-btn{display:inline-flex;align-items:center;gap:5px}
+.exp-pill strong{display:inline-flex;align-items:center;gap:5px}
+.exp-chev{opacity:.75}
 .subtool-actions button{display:flex;flex-direction:column;align-items:center;justify-content:center;white-space:nowrap;gap:3px}
 .subtool-actions button:before{height:28px}
 .subtool-pane{height:226px}.sub .editor-meta-bar{bottom:318px}
@@ -155,7 +165,7 @@ button{cursor:pointer}
 #evWheel .w-tick.major{top:8px}
 #screen-editor:not(.sub) #edTitle{max-width:125px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #screen-editor[data-panel=tools] #dockHandle{margin-bottom:10px}
-.dock-tab,.tool-item,.album-header h1,.section-bar h3,.hero-cta,.field-input,.text-link{font-weight:400}
+.dock-tab,.tool-item,.field-input,.text-link{font-weight:400}
 #editorDock .style-tile{width:60px;flex:0 0 60px;padding:0}.styles-row{gap:7px}
 #editorDock .style-thumb{width:60px;height:60px}
 #editorDock .style-tile.active{border-color:white}
@@ -188,10 +198,12 @@ button{cursor:pointer}
 #sheetPicker .photo-tile{height:106px;overflow:visible;margin-bottom:25px}
 #sheetPicker .photo-tile img{border-radius:12px}
 #sheetPicker .photo-tile span{display:block;font-size:11px;color:#ccc;margin-top:5px}
-#sheetPicker.import .photo-grid{margin-top:60px;row-gap:25px}
-#sheetPicker.import p{font-size:14px;color:#aaa}
-#sheetPicker.import .btn{position:absolute;bottom:60px;left:24px;right:24px;width:392px}
-#sheetPicker:not(.import) :is(p,.btn),#btnCropReset,#btnRotate90{display:none}
+.picker-sys-btn{height:46px!important;margin:0 0 14px;background:#28282c;border:1px solid rgba(255,255,255,.12)!important;font-size:14px!important;font-weight:500}
+.picker-sys-btn.live-active{border-color:rgba(48,209,88,.55)!important;color:#30d158}
+#sheetPicker.import .photo-grid{margin-top:16px;row-gap:25px}
+#sheetPicker.import p{font-size:14px;color:#aaa;margin:0 0 14px 8px}
+#sheetPicker.import .picker-back-btn{position:absolute;bottom:48px;left:20px;right:20px;width:auto}
+#sheetPicker:not(.import) :is(p,.picker-back-btn),#btnCropReset,#btnRotate90{display:none}
 #sub-rotate .ratio-row button{flex:1;height:44px}#sub-rotate .ratio-row{display:flex}
 #screen-editor[data-panel=rotate] .subtool-actions button,#screen-editor[data-panel=wb] .subtool-actions button{flex:1;background:#242424}
 #screen-editor:is([data-panel=rotate],[data-panel=wb]) .subtool-actions button:before{display:none}
@@ -215,13 +227,15 @@ button{cursor:pointer}
 #screen-editor[data-panel=styles] .subtool-actions{background:#161616;align-items:center;font-size:13px}
 #screen-editor[data-panel=styles] .style-tile{gap:3px;font-size:12px}
 #screen-editor[data-panel=styles] .style-thumb{height:52px;border-radius:6px}
-#modalCustomSize,#deleteAccount{inset:0;width:100%;height:100%;border:0;border-radius:0;transform:none;background:#161616;padding:76px 20px 36px;z-index:39}
+#modalCustomSize,#deleteAccount{inset:0;width:100%;height:100%;border:0;border-radius:0;transform:none;background:#161616;padding:124px 20px 36px;z-index:39}
+.modal-back-btn{position:absolute;top:66px;left:10px}
+#demoBack{font-size:30px}#demoNavTitle{font-size:16px;font-weight:500}
 #app:has(:is(#modalCustomSize,#deleteAccount).open) #backdrop{z-index:37}
-#modalCustomSize h3,#deleteAccount h3{font-weight:500;margin-left:38px;margin-bottom:78px}
+#modalCustomSize h3,#deleteAccount h3{font-size:26px;font-weight:600;margin:0 0 46px 8px}
 #modalCustomSize .field-box{display:flex;align-items:center;border-bottom:2px solid white;border-radius:8px 8px 0 0}
 #modalCustomSize .field-box:after{content:'px';color:#aaa}
 #modalCustomSize .field-box input{font-size:32px;color:white}
-#modalCustomSize p{position:absolute;top:290px;font-size:15px}
+#modalCustomSize p{position:absolute;top:276px;font-size:15px}
 #customSizeErr{margin-top:52px!important;font-size:15px!important}
 #modalCustomSize .modal-btns{position:absolute;bottom:36px;left:20px;right:20px}
 #modalCustomSize .modal-btns button{height:58px!important}

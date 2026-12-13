@@ -52,13 +52,22 @@
       gotIt: '知道了',
       deleteSelected: '删除所选',
       switchSample: '切换样片',
+      liveCamPill: '实景 · 样片',
+      connectingCam: '连接相机中…',
       original: '原片',
       holdCompare: '查看原片',
       photoStyles: '照片样式',
       favTools: '常用工具',
       allTools: '全部工具',
       collapseTools: '收起常用',
-      customizeArrow: '⊞  自定义',
+      customizeArrow: '自定义',
+      customizeLabel: '自定义',
+      pickSysPhoto: '从手机相册选取照片',
+      connectSysCam: '接入手机实景相机',
+      liveCamActive: '正在使用手机实景相机（点击重连）',
+      camPermDeniedToast: '相机权限未开启，已切换为演示样片',
+      camUnavailableToast: '未检测到可用摄像头，已显示演示样片',
+      camLiveConnectedToast: '已接入手机实景相机',
       exportSettings: '导出设置',
       origKept: '原始底片会保留',
       size: '尺寸',
@@ -138,8 +147,8 @@
       qual85: '标准 85%',
       qual70: '较小文件 70%',
       healUnit: '处',
-      countText: (n) => `${n}张照片`,
-      otherHeading: (n) => `照片列表`,
+      countText: (n) => `${n} 张照片`,
+      otherHeading: () => '照片列表',
       styleActiveLabel: (name, isDef) => (isDef ? `${name} · 默认` : `${name} · 已应用`),
       guideSteps: [
         { t: '修图导览 · 1/3', d: '点选任意照片进入工作台，底部「样式 / 工具 / 导出」支持原位切换，画面零跳动。' },
@@ -211,13 +220,22 @@
       gotIt: '확인',
       deleteSelected: '선택 삭제',
       switchSample: '샘플 변경',
+      liveCamPill: '실시간 · 샘플',
+      connectingCam: '카메라 연결 중…',
       original: '원본',
       holdCompare: '길게 눌러 원본 비교',
       photoStyles: '사진 스타일',
       favTools: '자주 쓰는 도구',
       allTools: '전체 도구',
       collapseTools: '간단히 보기',
-      customizeArrow: '편집 ›',
+      customizeArrow: '편집',
+      customizeLabel: '편집',
+      pickSysPhoto: '기기 앨범에서 사진 선택',
+      connectSysCam: '기기 실시간 카메라 연결',
+      liveCamActive: '실시간 카메라 사용 중 (탭하여 재연결)',
+      camPermDeniedToast: '카메라 권한이 거부되어 샘플을 표시합니다',
+      camUnavailableToast: '사용 가능한 카메라가 없어 샘플을 표시합니다',
+      camLiveConnectedToast: '기기 실시간 카메라가 연결되었습니다',
       exportSettings: '내보내기 설정',
       origKept: '원본 파일은 안전하게 보관됩니다',
       size: '크기',
@@ -297,8 +315,8 @@
       qual85: '표준 85%',
       qual70: '작은 파일 70%',
       healUnit: '곳',
-      countText: (n) => `기기 · 총 ${n}장`,
-      otherHeading: (n) => `기타 사진 · ${n}`,
+      countText: (n) => `총 ${n}장`,
+      otherHeading: () => '사진 목록',
       styleActiveLabel: (name, isDef) => (isDef ? `${name} · 기본` : `${name} · 적용됨`),
       guideSteps: [
         { t: '편집 가이드 · 1/3', d: '사진을 선택하면 하단 스타일/도구/내보내기가 화면 흔들림 없이 제자리에서 전환됩니다.' },
@@ -667,6 +685,10 @@
       naturalWheel: true,
       raw: true,
       flipped: false,
+      source: 'sample', // 'connecting' | 'live' | 'sample'
+      facing: 'environment', // 'environment' | 'user'
+      manualSample: false,
+      levelAngle: 0,
       shotsCount: 0,
       lastCapturedId: null
     },
@@ -705,6 +727,7 @@
   }
 
   function getPhotoTitle(p) {
+    if (p.customName) return p.customName;
     if (p.customShotNo !== null) return t().camShotName(p.customShotNo);
     return t().photoNames[p.nameIndex] || t().photoNames[0];
   }
@@ -800,9 +823,16 @@
   function goScreen(id) {
     closeOverlays();
     hideKeys(); const old=state.screen;state.screen = id;
+    if (old === 'screen-camera' && id !== 'screen-camera') stopLiveCamera();
     document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('active', s.id === id));
     if(id==='screen-album') renderAlbum(); if(id!=='screen-camera')$('toast').classList.remove('show');
-    if (id === 'screen-camera') {syncCamWheel();renderCamera()}
+    if (id === 'screen-camera') {
+      syncCamWheel();
+      renderCamera();
+      if (!liveStream && !state.cam.manualSample && state.cam.source !== 'connecting') {
+        connectLiveCamera(false);
+      }
+    }
     if (id === 'screen-editor') renderEditorAll();
     if (id === 'screen-exported') renderExported();screenMotion(old,id);
   }
@@ -827,14 +857,19 @@
       ['#permission h3','允许使用相机？','카메라 사용을 허용할까요?'],['#allowCam','允许使用相机','카메라 허용'],['#permission [data-close]','暂不使用','나중에'],
       ['#permission p','允许后，你可以取景、拍照并编辑照片。也可以直接从相册选择照片。','카메라로 촬영하거나 앨범에서 사진을 선택할 수 있습니다.'],
       ['#returnCam','返回相机','카메라로 돌아가기'],['#reviewEdit','编辑照片','사진 편집'],['#screen-review .nav-bar span','最近拍摄','최근 촬영'],
-      ['#sheetPicker p','选择一张照片，进入编辑工作台。','편집할 사진 한 장을 선택하세요.'],['#sheetPicker .btn','返回相册','앨범으로 돌아가기'],
+      ['#sheetPicker p','选择一张照片，进入编辑工作台。','편집할 사진 한 장을 선택하세요.'],['#sheetPicker .picker-back-btn','返回相册','앨범으로 돌아가기'],
       ['#btnSaveCustomSize','应用尺寸','크기 적용'],['#sub-auto h4','自动调整强度','자동 보정 강도'],
       ['#sub-auto small','负值柔化 · 0 原片 · 正值增强','음수 부드럽게 · 0 원본 · 양수 강화'],
-      ['#rotateClockwise','旋转90°','90° 회전'],['#restoreAngle','恢复原始方向','원래 방향으로'],
+      ['#sub-rotate small','每次旋转 90°，仍使用当前选择的照片','90°씩 회전하며 현재 선택한 사진에 적용됩니다'],
+      ['#rotateClockwise','旋转 90°','90° 회전'],['#restoreAngle','恢复原始方向','원래 방향으로'],
+      ['#demoNavTitle','手势演示','동작 시연'],
+      ['#delAccTitle','删除这个账户？','이 계정을 삭제할까요?'],
+      ['#delAccDesc','将立即删除本次演示中的账户信息。相册里的示例照片会保留。','현재 데모 계정 정보가 즉시 삭제됩니다. 샘플 사진은 유지됩니다.'],
+      ['#deleteOK','删除账户','계정 삭제'],
       ['#screen-demo h1','长按对照原片','길게 눌러 원본 보기'],['#screen-demo h3','按住看原片，松开看效果','길게 눌러 원본 보기'],
       ['#screen-demo p:first-of-type','窗边　/　黑白样式','창가 / 흑백 스타일'],
       ['#screen-demo p:last-of-type','播放后，留意按住和松开时的画面。','누르고 뗄 때의 화면을 비교하세요.']
-    ])q(selector).textContent=ko?kr:zh;
+    ]) { const el = q(selector); if (el) el.textContent = ko ? kr : zh; }
     $('welcomeLangText').textContent = dict.langFull;
     $('moreLangVal').textContent = dict.langShort;
     $('accLangVal').textContent = dict.langShort+' ›';
@@ -843,9 +878,14 @@
     $('inputPass').placeholder = dict.passPlaceholder;
     $('customSizeErr').textContent = dict.customSizeErr;
     $('pickerTitle').textContent = state.pickerMode === 'camera' ? dict.camSampleTitle : dict.pickPhotoTitle;
+    const padBtns = $('numericPad') ? $('numericPad').querySelectorAll('button') : [];
+    if (padBtns.length === 12) {
+      padBtns[9].textContent = ko ? '지우기' : '清空';
+      padBtns[11].textContent = ko ? '⌫' : '退格';
+    }
 
     syncAuthUI();
-    albumIcons(); renderAlbum();
+    renderAlbum();
     renderCamera();
     renderEditorAll();
     renderExportPills();
@@ -1052,7 +1092,7 @@
       ? `scale(${(heroPhoto.edits.flipped ? -hz : hz).toFixed(3)}, ${hz.toFixed(3)})`
       : '';
     $('heroTitle').textContent = getPhotoTitle(heroPhoto);
-    $('otherPhotosHeading').textContent = dict.otherHeading(others.length);document.querySelector('.section-bar span').textContent=state.lang==='zh'?others.length+'张照片':others.length+'장';
+    $('otherPhotosHeading').textContent = dict.otherHeading(others.length);document.querySelector('.section-bar span').textContent=state.lang==='zh'?`${others.length} 张照片`:`${others.length}장`;
 
     $('btnAlbumManage').textContent = state.albumManage ? dict.done : dict.manage;
     $('albumNormalDock').style.display = state.albumManage ? 'none' : 'flex';
@@ -1133,11 +1173,18 @@
   function openPhotoPicker(mode) {
     state.pickerMode = mode; $('sheetPicker').classList.toggle('import',mode!=='camera');
     $('pickerTitle').textContent = mode === 'camera' ? t().camSampleTitle : t().pickPhotoTitle;
+    if (mode === 'camera') {
+      $('pickerSysActionText').textContent = state.cam.source === 'live' ? t().liveCamActive : t().connectSysCam;
+      $('btnPickerSysAction').classList.toggle('live-active', state.cam.source === 'live');
+    } else {
+      $('pickerSysActionText').textContent = t().pickSysPhoto;
+      $('btnPickerSysAction').classList.remove('live-active');
+    }
     const grid = $('pickerGrid');
     grid.innerHTML = '';
     for (let i = 0; i < 9; i++) {
       const tile = document.createElement('div');
-      const isCamActive = mode === 'camera' && (state.cam.sampleIdx % 9) === i;
+      const isCamActive = mode === 'camera' && state.cam.source !== 'live' && (state.cam.sampleIdx % 9) === i;
       tile.className = 'photo-tile' + (isCamActive ? ' selected' : '');
       const img = document.createElement('img');
       img.loading='lazy';img.src = PHOTO_SRCS[i];
@@ -1147,12 +1194,27 @@
       tile.addEventListener('click', () => {
         closeOverlays();
         if (mode === 'camera') {
+          state.cam.manualSample = true;
+          stopLiveCamera();
+          state.cam.source = 'sample';
           state.cam.sampleIdx = i;
           renderCamera();
           flashCamHud(t().photoNames[i]);
           return;
         }
-        const existing = state.photos.find((p) => p.nameIndex === i && p.customShotNo === null);
+        if (mode === 'replace') {
+          const cur = getActivePhoto();
+          if (cur) {
+            cur.src = PHOTO_SRCS[i];
+            cur.nameIndex = i;
+            cur.customName = '';
+            cur.customShotNo = null;
+            cur.edits = defaultEdits();
+            renderEditorAll();
+            return;
+          }
+        }
+        const existing = state.photos.find((p) => p.nameIndex === i && p.customShotNo === null && !p.customName);
         if (existing) {
           openPhotoInEditor(existing.id);
         } else {
@@ -1172,8 +1234,53 @@
     openOverlay($('sheetPicker'));
   }
 
+  $('btnPickerSysAction').addEventListener('click', () => {
+    if (state.pickerMode === 'camera') {
+      closeOverlays();
+      state.cam.manualSample = false;
+      connectLiveCamera(true);
+      return;
+    }
+    $('sysPhotoInput').value = '';
+    $('sysPhotoInput').click();
+  });
+
+  $('sysPhotoInput').addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    const cleanName = (file.name || '').replace(/\.[^.]+$/, '') || (state.lang === 'zh' ? '导入照片' : '가져온 사진');
+    closeOverlays();
+    if (state.pickerMode === 'replace') {
+      const cur = getActivePhoto();
+      if (cur) {
+        cur.src = url;
+        cur.customName = cleanName;
+        cur.customShotNo = null;
+        cur.edits = defaultEdits();
+        renderEditorAll();
+        return;
+      }
+    }
+    const newId = `p_sys_${Date.now()}`;
+    state.photos.unshift({
+      id: newId,
+      nameIndex: 0,
+      customName: cleanName,
+      customShotNo: null,
+      src: url,
+      edits: defaultEdits()
+    });
+    openPhotoInEditor(newId);
+  });
+
   $('btnAddPhoto').addEventListener('click', () => openPhotoPicker('add'));
-  $('btnOpenCamera').addEventListener('click', () => cameraAllowed?goScreen('screen-camera'):openOverlay($('permission')));
+  // Direct native OS camera authorization prompt via navigator.mediaDevices.getUserMedia on user tap!
+  $('btnOpenCamera').addEventListener('click', () => {
+    state.cam.manualSample = false;
+    goScreen('screen-camera');
+    connectLiveCamera(true);
+  });
 
   // Account & Settings Sheet
   $('btnAccount').addEventListener('click', () => {
@@ -1234,7 +1341,7 @@
   function exitGuide(){closeOverlays();document.querySelectorAll('.spot').forEach(n=>n.classList.remove('spot'))}
   $('btnAlbumGuide').addEventListener('click',openGuide);
   $('btnEdGuide').addEventListener('click',openGuide);
-  $('guideClose').onclick=exitGuide;$('backdrop').addEventListener('click',exitGuide);
+  $('backdrop').addEventListener('click',exitGuide);
   $('btnGuideNext').onclick=()=>{
     if(state.guideStep===2){exitGuide();return}
     if(state.guideStep===-1){openPhotoInEditor(state.recentPhotoId);openOverlay($('modalGuide'))}
@@ -1253,24 +1360,139 @@
     camHudTimer = setTimeout(() => hud.classList.remove('show'), 950);
   }
 
+  let liveStream = null;
+  let camGen = 0;
+
+  function stopLiveCamera() {
+    ++camGen;
+    if (liveStream) {
+      liveStream.getTracks().forEach((tr) => tr.stop());
+      liveStream = null;
+    }
+    const vid = $('vfVideo');
+    if (vid) {
+      vid.pause();
+      vid.srcObject = null;
+    }
+    if (state.cam.source === 'live' || state.cam.source === 'connecting') {
+      state.cam.source = 'sample';
+    }
+  }
+
+  async function connectLiveCamera(fromUserTap = false) {
+    const ticket = ++camGen;
+    if (liveStream) {
+      liveStream.getTracks().forEach((tr) => tr.stop());
+      liveStream = null;
+    }
+    const vid = $('vfVideo');
+    if (vid) {
+      vid.pause();
+      vid.srcObject = null;
+    }
+
+    if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
+      state.cam.source = 'sample';
+      renderCamera();
+      if (fromUserTap) showToast(t().camUnavailableToast);
+      return;
+    }
+
+    state.cam.source = 'connecting';
+    renderCamera();
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: false,
+        video: {
+          facingMode: { ideal: state.cam.facing },
+          width: { ideal: 1440 },
+          height: { ideal: 1920 }
+        }
+      });
+      if (ticket !== camGen || state.screen !== 'screen-camera') {
+        stream.getTracks().forEach((tr) => tr.stop());
+        return;
+      }
+      liveStream = stream;
+      const actualFacing = stream.getVideoTracks()[0]?.getSettings?.().facingMode;
+      if (actualFacing === 'user' || actualFacing === 'environment') {
+        state.cam.facing = actualFacing;
+      }
+      vid.srcObject = stream;
+      await vid.play().catch(() => {});
+      if (ticket !== camGen || state.screen !== 'screen-camera') {
+        stopLiveCamera();
+        return;
+      }
+      state.cam.source = 'live';
+      state.cam.manualSample = false;
+      renderCamera();
+      if (fromUserTap) flashCamHud(state.lang === 'zh' ? '实景已连接' : '실시간 연결됨');
+    } catch (err) {
+      if (ticket !== camGen) return;
+      state.cam.source = 'sample';
+      renderCamera();
+      const denied = err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError');
+      showToast(denied ? t().camPermDeniedToast : t().camUnavailableToast);
+    }
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      if (liveStream || state.cam.source === 'connecting') stopLiveCamera();
+    } else if (state.screen === 'screen-camera' && !state.cam.manualSample && !liveStream) {
+      connectLiveCamera(false);
+    }
+  });
+  window.addEventListener('pagehide', stopLiveCamera);
+
+  // Real device orientation level sensor (when level reference line is enabled)
+  window.addEventListener('deviceorientation', (e) => {
+    if (!state.cam.level || state.screen !== 'screen-camera') return;
+    if (Number.isFinite(e.gamma) && Number.isFinite(e.beta)) {
+      const screenAngle = window.screen?.orientation?.angle ?? window.orientation ?? 0;
+      const pitch = (e.beta * Math.PI) / 180;
+      const roll = (e.gamma * Math.PI) / 180;
+      const x = -Math.cos(pitch) * Math.sin(roll);
+      const y = Math.sin(pitch);
+      if (Math.hypot(x, y) > 0.08) {
+        let angle = (Math.atan2(x, y) * 180) / Math.PI - screenAngle;
+        angle = (((angle + 90) % 180) + 180) % 180 - 90;
+        const aligned = Math.abs(angle) <= 1.2;
+        $('levelLine').style.transform = `translate(-50%, -50%) rotate(${(aligned ? 0 : angle).toFixed(2)}deg)`;
+        $('levelLine').style.background = aligned ? '#ffffff' : 'rgba(245, 185, 66, 0.88)';
+      }
+    }
+  });
+
   function renderCamera() {
     const c = state.cam;
+    const isLive = c.source === 'live';
+    const vid = $('vfVideo');
+    const photoEl = $('vfPhoto');
     const samplePhoto = {src:PHOTO_SRCS[c.sampleIdx]};
-    if($('vfPhoto').getAttribute('src')!==samplePhoto.src){$('vfPhoto').src = samplePhoto.src;play($('vfPhoto'),34,4,[{opacity:.45},{opacity:1}])}
+    if(photoEl.getAttribute('src')!==samplePhoto.src){photoEl.src = samplePhoto.src;if(!isLive)play(photoEl,34,4,[{opacity:.45},{opacity:1}])}
+    vid.hidden = !isLive;
+    photoEl.hidden = isLive;
 
     // Live optical zoom + flip + photographic EV / Film / Focus blur curve
     const zoom = c.focals[c.focalIdx] / 24;
-    const scaleX = c.flipped ? -zoom : zoom;
-    $('vfPhoto').style.transform = `scale(${scaleX.toFixed(3)}, ${zoom.toFixed(3)})`;
+    const mirrored = isLive ? c.facing === 'user' : c.flipped;
+    const scaleX = mirrored ? -zoom : zoom;
+    const xf = `scale(${scaleX.toFixed(3)}, ${zoom.toFixed(3)})`;
+    photoEl.style.transform = xf;
+    vid.style.transform = xf;
 
     const evMult = Math.pow(2, c.ev * 0.3);
     const isoBoost = c.isoIdx > 0 ? 1 + (c.isoIdx - 1) * 0.05 : 1;
     const ssBoost = c.ssIdx > 0 ? 1 + (c.ssIdx - 5) * 0.04 : 1;
-    const totalB = Math.max(0.24, Math.min(2.3, evMult * isoBoost * ssBoost));
+    const flashBoost = c.flash ? 1.14 : 1;
+    const totalB = Math.max(0.24, Math.min(2.3, evMult * isoBoost * ssBoost * flashBoost));
     const evContrast = 1 + (c.ev > 0 ? -c.ev * 0.03 : -c.ev * 0.02);
 
     const fParts = [];
-    if (c.film === 'TC1') fParts.push('contrast(1.01)');
+    if (c.film === 'TC1') fParts.push('contrast(1.04)', 'saturate(1.08)', 'sepia(0.12)');
     else if (c.film === '黑白') fParts.push('grayscale(1)', 'contrast(1.24)');
     fParts.push(`brightness(${totalB.toFixed(3)})`, `contrast(${evContrast.toFixed(3)})`);
     if (c.focusIdx > 0) {
@@ -1278,7 +1500,16 @@
       const blurPx = c.focusIdx === 1 ? 1.8 : (c.focusIdx === 7 ? 0.6 : 0.35);
       fParts.push(`blur(${blurPx}px)`);
     }
-    $('vfPhoto').style.filter = fParts.join(' ');
+    const filterCss = fParts.join(' ');
+    photoEl.style.filter = filterCss;
+    vid.style.filter = filterCss;
+
+    // Top source status pill
+    const dot = $('camSampleDot');
+    if (dot) {
+      dot.style.background = isLive ? '#30d158' : (c.source === 'connecting' ? '#f5b942' : '#e5e5ea');
+    }
+    $('camSampleText').textContent = isLive ? t().liveCamPill : (c.source === 'connecting' ? t().connectingCam : t().switchSample);
 
     // Top & controls sync
     $('proToggle').classList.toggle('on', c.proOn);
@@ -1472,6 +1703,12 @@
   });
 
   $('btnCamFlip').addEventListener('click', () => {
+    if (state.cam.source === 'live') {
+      state.cam.facing = state.cam.facing === 'user' ? 'environment' : 'user';
+      flashCamHud(state.cam.facing === 'user' ? (state.lang === 'zh' ? '前置镜头' : '전면 카메라') : (state.lang === 'zh' ? '后置镜头' : '후면 카메라'));
+      connectLiveCamera(true);
+      return;
+    }
     state.cam.flipped = !state.cam.flipped;
     renderCamera();
   });
@@ -1487,7 +1724,16 @@
 
   $('btnCamSettings').addEventListener('click', () => openOverlay($('sheetCamSettings')));
   $('setRowGrid').addEventListener('click', () => { state.cam.grid = !state.cam.grid; renderCamera(); });
-  $('setRowLevel').addEventListener('click', () => { state.cam.level = !state.cam.level; renderCamera(); });
+  $('setRowLevel').addEventListener('click', async () => {
+    state.cam.level = !state.cam.level;
+    if (!state.cam.level) {
+      $('levelLine').style.transform = 'translate(-50%, -50%)';
+      $('levelLine').style.background = '';
+    } else if (typeof window.DeviceOrientationEvent !== 'undefined' && typeof window.DeviceOrientationEvent.requestPermission === 'function') {
+      try { await window.DeviceOrientationEvent.requestPermission(); } catch (_) {}
+    }
+    renderCamera();
+  });
   $('setRowFlash').addEventListener('click', () => { state.cam.flash = !state.cam.flash; renderCamera(); });
   $('setRowPro').addEventListener('click', () => {
     state.cam.proOn = !state.cam.proOn;
@@ -1501,35 +1747,86 @@
     if (e.target.closest('#proBar')) return;
     const rect = $('viewfinder').getBoundingClientRect();
     const ring = $('focusRing');
-    ring.style.left = `${(e.clientX - rect.left)/scale12}px`;
-    ring.style.top = `${(e.clientY - rect.top)/scale12}px`;
+    const fx = (e.clientX - rect.left) / scale12;
+    const fy = (e.clientY - rect.top) / scale12;
+    ring.style.left = `${fx}px`;
+    ring.style.top = `${fy}px`;
     ring.classList.remove('active');
     void ring.offsetWidth;
     ring.classList.add('active');
     clearTimeout(focusTimer);
     focusTimer = setTimeout(() => ring.classList.remove('active'), 820);
+
+    // Hardware tap-to-focus point of interest when live camera stream supports it
+    const track = liveStream?.getVideoTracks?.()?.[0];
+    if (track?.getCapabilities?.().pointsOfInterest && rect.width > 0 && rect.height > 0) {
+      const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const ny = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+      track.applyConstraints({
+        advanced: [{ pointsOfInterest: [{ x: state.cam.facing === 'user' ? 1 - nx : nx, y: ny }] }]
+      }).catch(() => {});
+    }
   });
 
-  // Real Shutter: flash curtain + capture photo into Album!
+  // Real Shutter: flash curtain + capture live camera frame (or sample photo) into Album!
   $('btnShutter').addEventListener('click', () => {
     const curtain = $('shutterCurtain');
     play(curtain,38,1,[{opacity:0},{opacity:.84,offset:.2},{opacity:0}],{duration:duration(38,0)+delay12(38)+duration(38,1)});
 
     const c = state.cam;
-    const srcPhoto = {src:PHOTO_SRCS[c.sampleIdx],nameIndex:c.sampleIdx};
+    const vid = $('vfVideo');
+    const isLiveReady = c.source === 'live' && vid && vid.readyState >= 2 && vid.videoWidth > 0 && vid.videoHeight > 0;
+    const zoom = c.focals[c.focalIdx] / 24;
+
     c.shotsCount++;
     const newId = `p_shot_${Date.now()}`;
     const newEdits = defaultEdits();
-    newEdits.evOffset = c.ev + (c.flash ? 0.55 : 0);
+    const isoDelta = c.proOn && c.isoIdx > 0 ? (c.isoIdx - 1) * 0.16 : 0;
+    const ssDelta = c.proOn && c.ssIdx > 0 ? (c.ssIdx - 5) * 0.14 : 0;
+    newEdits.evOffset = c.ev + (c.flash ? 0.55 : 0) + isoDelta + ssDelta;
     newEdits.camFilm = c.film === '原相' ? '' : c.film;
-    newEdits.focalZoom = c.focals[c.focalIdx] / 24;
-    newEdits.flipped = c.flipped;
+
+    let capturedSrc = PHOTO_SRCS[c.sampleIdx];
+    let capturedNameIndex = c.sampleIdx;
+
+    if (isLiveReady) {
+      const vw = vid.videoWidth;
+      const vh = vid.videoHeight;
+      const vfEl = $('viewfinder');
+      const targetAspect = (vfEl.clientWidth && vfEl.clientHeight) ? (vfEl.clientWidth / vfEl.clientHeight) : (416 / 508);
+      const outH = Math.min(1440, Math.max(720, vh));
+      const outW = Math.round(outH * targetAspect);
+      const canvas = document.createElement('canvas');
+      canvas.width = outW;
+      canvas.height = outH;
+      const ctx = canvas.getContext('2d');
+      const coverScale = Math.max(outW / vw, outH / vh) * zoom;
+      const cropW = outW / coverScale;
+      const cropH = outH / coverScale;
+      const sx = (vw - cropW) / 2;
+      const sy = (vh - cropH) / 2;
+      ctx.save();
+      ctx.imageSmoothingQuality = 'high';
+      if (c.facing === 'user') {
+        ctx.translate(outW, 0);
+        ctx.scale(-1, 1);
+      }
+      ctx.drawImage(vid, sx, sy, cropW, cropH, 0, 0, outW, outH);
+      ctx.restore();
+      capturedSrc = canvas.toDataURL('image/jpeg', 0.92);
+      capturedNameIndex = 0;
+      newEdits.focalZoom = 1;
+      newEdits.flipped = false;
+    } else {
+      newEdits.focalZoom = zoom;
+      newEdits.flipped = c.flipped;
+    }
 
     state.photos.unshift({
       id: newId,
-      nameIndex: srcPhoto.nameIndex,
+      nameIndex: capturedNameIndex,
       customShotNo: c.shotsCount,
-      src: srcPhoto.src,
+      src: capturedSrc,
       edits: newEdits
     });
     c.lastCapturedId = newId;
@@ -1549,7 +1846,11 @@
   /* =========================================================================
    * 10. 06 EDITOR WORKBENCH + ALL 6 TOOLS + 60FPS WHEELS + EXPORT
    * ========================================================================= */
-  const TOOL_META = {rotate:{i18nKey:'rotateTool',svg:'<span style="font-size:24px">↻</span>'},
+  const TOOL_META = {
+    rotate: {
+      i18nKey: 'rotateTool',
+      svg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"/></svg>'
+    },
     auto: {
       i18nKey: 'toolAuto',
       svg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8L12 3z"/><path d="M5 19l1-2.5L8.5 15.5 6 14.5 5 12l-1 2.5-2.5 1 2.5 1L5 19z"/></svg>'
@@ -2420,7 +2721,7 @@
       const heading=document.createElement('h4');heading.textContent=active?(zh?'已添加':'추가됨'):(zh?'可添加':'추가 가능');list.append(heading);
       for(const id of draft.filter(id=>enabled[id]===active)){
         const row=document.createElement('div');row.className='setting-row';row.dataset.order=id;
-        row.innerHTML='<button class="mini-btn">'+(active?'−':'+')+'</button>'+TOOL_META[id].svg+'<span>'+t()[TOOL_META[id].i18nKey]+'</span>'+(active?'<button class="moveTool">═</button>':'');
+        row.innerHTML='<button class="mini-btn">'+(active?'−':'+')+'</button>'+TOOL_META[id].svg+'<span>'+t()[TOOL_META[id].i18nKey]+'</span>'+(active?'<button class="moveTool" aria-label="拖动排序"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="5" y1="9" x2="19" y2="9"/><line x1="5" y1="15" x2="19" y2="15"/></svg></button>':'');
         list.append(row);
         row.firstChild.onclick=()=>{if(active&&draft.filter(x=>enabled[x]).length===1)return;enabled[id]=!active;renderCustomToolsList()};
         if(active){
@@ -2511,7 +2812,7 @@
     hideKeys();$('confirmTitle').textContent=title;openOverlay($('confirmation'));
     $('confirmNext').onclick=()=>{state.authMode='login';$('inputPass').value='';syncAuthUI();goScreen(next)};
   }
-  $('allowCam').onclick=()=>{cameraAllowed=true;goScreen('screen-camera')};
+  $('allowCam').onclick=()=>{state.cam.manualSample=false;goScreen('screen-camera');connectLiveCamera(true)};
   function reviewShot(){
     const p=getPhotoById(state.cam.lastCapturedId);
     if(!p){goScreen('screen-album');return}
@@ -2524,13 +2825,14 @@
   const segment=[68,69,70].map(delay12),end=segment.reduce((a,b)=>a+b);
   function holdDemo(hold){
     $('guidePreview').classList.toggle('hold',hold);
-    $('comparisonLabel').textContent=hold?'原片':'黑白效果';
+    $('comparisonLabel').textContent=state.lang==='ko'?(hold?'원본':'흑백 효과'):(hold?'原片':'黑白效果');
   }
   function updateDemo(){
     holdDemo(demoTime>=segment[0]&&demoTime<segment[0]+segment[1]);
     $('demoBar').value=demoTime/end;
-    $('demoClock').textContent=(demoTime>=end?'播放完毕':demoFrame?'播放中':demoTime?'暂停':'待播放')+'　　 0:0'+Math.round(5*demoTime/end)+' / 0:05';
-    $('playDemo').textContent=demoTime>=end?'重新播放':demoFrame?'暂停演示':demoTime?'继续播放':'播放演示';
+    const ko = state.lang === 'ko';
+    $('demoClock').textContent=(demoTime>=end?(ko?'재생 완료':'播放完毕'):demoFrame?(ko?'재생 중':'播放中'):demoTime?(ko?'일시정지':'暂停'):(ko?'대기 중':'待播放'))+'　　 0:0'+Math.round(5*demoTime/end)+' / 0:05';
+    $('playDemo').textContent=demoTime>=end?(ko?'다시 재생':'重新播放'):demoFrame?(ko?'일시정지':'暂停演示'):demoTime?(ko?'계속 재생':'继续播放'):(ko?'시연 재생':'播放演示');
   }
   function pauseDemo(){cancelAnimationFrame(demoFrame);demoFrame=0;updateDemo()}
   $('tutorial').onclick=()=>{demoReturn=state.screen;demoTime=0;pauseDemo();goScreen('screen-demo')};
@@ -2576,7 +2878,7 @@
     const key=document.createElement('button');key.textContent=v;
     key.onclick=()=>{
       const field=$('inputCustomSize');
-      field.value=v==='清空'?'':v==='退格'?field.value.slice(0,-1):(field.value+v).slice(0,4);
+      field.value=(v==='清空')?'':(v==='退格')?field.value.slice(0,-1):(field.value+v).slice(0,4);
       $('customSizeErr').style.display='none';$('customSizeBox').classList.remove('error');
     };
     $('numericPad').append(key);
