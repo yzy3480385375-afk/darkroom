@@ -1,596 +1,2317 @@
 (() => {
   'use strict';
-  const DEFAULT_ORDER = ['auto','adjust','local','crop','heal'];
-  const TOOLS = {
-    auto:{name:'自动',icon:'auto_fix_high'},adjust:{name:'调整',icon:'tune'},local:{name:'局部',icon:'center_focus_strong'},crop:{name:'剪裁',icon:'crop'},heal:{name:'修复',icon:'healing'}
+
+  /* =========================================================================
+   * 1. BILINGUAL I18N DICTIONARY (简体中文 / 한국어)
+   * ========================================================================= */
+  const I18N = {
+    zh: {
+      appName: '照片暗房',
+      launchSub: '光影与色调的静谧空间',
+      welcomeDesc: '选一张照片，细调它的光线与色调。',
+      login: '登录',
+      createAccount: '创建账户',
+      email: '邮箱',
+      password: '密码',
+      passPlaceholder: '输入密码',
+      forgotPass: '忘记密码?',
+      or: '或',
+      demoLogin: '使用演示账户登录',
+      demoHint: '演示账户会在本次预览结束后重置。',
+      authLoginTitle: '邮箱登录',
+      authLoginSub: '首次使用可先创建账户。',
+      authRegTitle: '创建账户',
+      authRegSub: '注册后可云端同步修图偏好与预设。',
+      authRegBtn: '注册并进入',
+      authHasAccount: '已有账户？去登录',
+      authForgotTitle: '重置密码',
+      authForgotSub: '输入注册邮箱，我们将发送重置链接。',
+      authForgotBtn: '发送重置邮件',
+      authBackLogin: '返回登录',
+      authResetSent: '已发送重置邮件至该邮箱',
+      authErrTitle: '请补全登录信息',
+      authErrBoth: '邮箱与密码均不能为空，请轻点缺失字段完成输入。',
+      authErrEmail: '请输入有效的邮箱地址后再试。',
+      authErrPass: '密码不能为空，请输入至少 1 位密码。',
+      goFill: '去填写',
+      manage: '管理',
+      done: '完成',
+      myAlbum: '我的相册',
+      recentEdit: '最近编辑',
+      continueEditArrow: '继续编辑 ›',
+      byTime: '按时间',
+      addPhoto: '添加照片',
+      takePhoto: '拍照',
+      cancel: '取消',
+      apply: '应用',
+      reset: '复位',
+      save: '保存',
+      confirm: '确定',
+      close: '关闭',
+      nextStep: '下一步',
+      gotIt: '知道了',
+      deleteSelected: '删除所选',
+      switchSample: '切换样片',
+      original: '原片',
+      holdCompare: '按住对比原片',
+      photoStyles: '照片样式',
+      favTools: '常用工具',
+      allTools: '全部工具',
+      collapseTools: '收起常用',
+      customizeArrow: '自定义 ›',
+      exportSettings: '导出设置',
+      origKept: '原始底片会保留',
+      size: '尺寸',
+      format: '格式',
+      quality: '画质',
+      exportPhoto: '导出图片',
+      exporting: '正在导出',
+      exportedDone: '✓ 已保存',
+      savedToAlbum: '已保存到相册',
+      outSize: '输出尺寸',
+      fileFormat: '文件格式',
+      jpgQuality: 'JPG 图像质量',
+      continueEdit: '继续编辑',
+      backHome: '回到主页',
+      customFavTools: '自定义常用工具',
+      interfaceLang: '界面语言',
+      langShort: '中文',
+      langFull: '简体中文',
+      replacePhoto: '更换照片',
+      deletePhoto: '删除照片',
+      pickPhotoTitle: '选择照片导入',
+      camSampleTitle: '选择取景照片',
+      filmPreset: '拍摄预设',
+      filmTc1: '温暖负片',
+      filmOrig: '原相',
+      filmOrigDesc: '自然还原',
+      filmBw: '黑白',
+      filmBwDesc: '高反差银盐',
+      camSettings: '拍摄设置',
+      gridShort: '九宫格',
+      levelShort: '水平仪',
+      flashLabel: '闪光灯',
+      proModeLabel: '专业模式',
+      gridLine: '九宫格参考线',
+      levelLine: '水平仪参考线',
+      keepRaw: '保留 RAW 原片',
+      wheelDirNatural: '滚轮方向：跟手拉刻度（左拉增曝）',
+      wheelDirDirect: '滚轮方向：顺向直推（右滑增曝）',
+      accountSettings: '账户与设置',
+      curAccount: '当前账户',
+      signOut: '退出登录',
+      deleteAccount: '删除账户',
+      delPhotoTitle: '删除这张照片？',
+      delPhotoDesc: '删除后将从我的相册移除，无法撤销。',
+      confirmDel: '确认删除',
+      customLongEdge: '自定义长边像素',
+      customSizeDesc: '请输入 320 ~ 8192 之间的长边像素值。',
+      customSizeErr: '请输入 320 ~ 8192 之间的有效数字。',
+      toolAuto: '自动',
+      toolAdjust: '调整',
+      toolLocal: '局部',
+      toolWb: '白平衡',
+      toolCrop: '剪裁',
+      toolHeal: '修复',
+      localHint: '拖动照片上的虚线圈定位光照区域',
+      wbHint: '向左偏冷青 · 0 为原片 · 向右偏暖黄',
+      healHint: '轻点上方照片任意瑕疵点即可取样修复',
+      tabStyles: '样式',
+      tabTools: '工具',
+      tabExport: '导出',
+      unedited: '未调整',
+      edited: '已编辑',
+      autoOnToast: '已启用智能光影优化',
+      autoOffToast: '已关闭智能优化',
+      savedToolsToast: '已更新常用工具栏',
+      capturedToast: '已保存到相册 · 点左下角缩略图可立即修图',
+      deletedToast: '已从相册删除',
+      signedOutToast: '已退出登录',
+      deletedAccToast: '演示账户已重置并退出',
+      lastPhotoToast: '相册至少保留 1 张照片',
+      sizeOrig: '原始',
+      size2048: '2048 px',
+      size1080: '1080 px',
+      sizeCustom: '自定义长边…',
+      qual100: '原始 100%',
+      qual95: '高 95%',
+      qual85: '标准 85%',
+      qual70: '较小文件 70%',
+      healUnit: '处',
+      countText: (n) => `本机 · 共 ${n} 张`,
+      otherHeading: (n) => `其他照片 · ${n}`,
+      styleActiveLabel: (name, isDef) => (isDef ? `${name} · 默认` : `${name} · 已应用`),
+      guideSteps: [
+        { t: '修图导览 · 1/3', d: '点选任意照片进入工作台，底部「样式 / 工具 / 导出」支持原位切换，画面零跳动。' },
+        { t: '修图导览 · 2/3', d: '所有曝光、基础调整与色温滚轮均支持按住自由拖动与物理惯性，双击滚轮可瞬间归零。' },
+        { t: '修图导览 · 3/3', d: '按住照片或「按住对比原片」可零延迟查看原片，左右轻扫画面可快速切换相邻照片。' }
+      ],
+      styles: [
+        { id: 'orig', name: '原图', filter: '' },
+        { id: 'natural', name: '自然', filter: 'contrast(1.06) saturate(1.12) brightness(1.03)' },
+        { id: 'warm', name: '暖调', filter: 'sepia(0.18) saturate(1.18) brightness(1.04) contrast(1.04)' },
+        { id: 'film', name: '胶片', filter: 'contrast(1.12) saturate(0.92) sepia(0.14) brightness(0.99)' },
+        { id: 'bw', name: '黑白', filter: 'grayscale(1) contrast(1.24) brightness(1.02)' },
+        { id: 'cool', name: '清冷', filter: 'hue-rotate(-10deg) saturate(0.92) contrast(1.08) brightness(1.02)' }
+      ],
+      adjParams: [
+        { id: 'bright', name: '亮度', desc: '向左压暗 · 0 为原片 · 向右提亮' },
+        { id: 'contrast', name: '对比度', desc: '向左柔和 · 0 为原片 · 向右增强反差' },
+        { id: 'hl', name: '高光', desc: '向左压回亮部细节 · 向右提亮高光' },
+        { id: 'shadow', name: '阴影', desc: '向左加深暗部 · 向右拉亮阴影层次' },
+        { id: 'sat', name: '饱和度', desc: '向左褪色低饱和 · 向右色彩更浓艳' }
+      ],
+      photoNames: ['窗边', '城市片段', '树荫下的小憩', '街角的色彩', '午后建筑', '渡轮时刻', '咖啡与光', '湖畔漫步', '日常物件'],
+      camShotName: (n) => `暗房抓拍 ${n}`
+    },
+    ko: {
+      appName: '포토 다크룸',
+      launchSub: '빛과 색조를 다듬는 고요한 공간',
+      welcomeDesc: '사진을 골라 빛과 색조를 섬세하게 조율하세요.',
+      login: '로그인',
+      createAccount: '계정 만들기',
+      email: '이메일',
+      password: '비밀번호',
+      passPlaceholder: '비밀번호 입력',
+      forgotPass: '비밀번호 찾기?',
+      or: '또는',
+      demoLogin: '데모 계정으로 로그인',
+      demoHint: '데모 계정은 미리보기 종료 후 초기화됩니다.',
+      authLoginTitle: '이메일 로그인',
+      authLoginSub: '처음이시면 먼저 계정을 만들어 주세요.',
+      authRegTitle: '계정 만들기',
+      authRegSub: '가입 후 편집 설정과 프리셋을 저장할 수 있습니다.',
+      authRegBtn: '가입하고 시작',
+      authHasAccount: '이미 계정이 있나요? 로그인',
+      authForgotTitle: '비밀번호 재설정',
+      authForgotSub: '가입한 이메일로 재설정 링크를 보내드립니다.',
+      authForgotBtn: '재설정 메일 보내기',
+      authBackLogin: '로그인으로 돌아가기',
+      authResetSent: '재설정 메일을 전송했습니다',
+      authErrTitle: '로그인 정보를 입력하세요',
+      authErrBoth: '이메일과 비밀번호를 모두 입력해야 합니다.',
+      authErrEmail: '올바른 이메일 주소를 입력해 주세요.',
+      authErrPass: '비밀번호를 입력해 주세요.',
+      goFill: '입력하기',
+      manage: '관리',
+      done: '완료',
+      myAlbum: '내 앨범',
+      recentEdit: '최근 편집',
+      continueEditArrow: '이어서 편집 ›',
+      byTime: '시간순',
+      addPhoto: '사진 추가',
+      takePhoto: '촬영',
+      cancel: '취소',
+      apply: '적용',
+      reset: '초기화',
+      save: '저장',
+      confirm: '확인',
+      close: '닫기',
+      nextStep: '다음',
+      gotIt: '확인',
+      deleteSelected: '선택 삭제',
+      switchSample: '샘플 변경',
+      original: '원본',
+      holdCompare: '길게 눌러 원본 비교',
+      photoStyles: '사진 스타일',
+      favTools: '자주 쓰는 도구',
+      allTools: '전체 도구',
+      collapseTools: '간단히 보기',
+      customizeArrow: '편집 ›',
+      exportSettings: '내보내기 설정',
+      origKept: '원본 파일은 안전하게 보관됩니다',
+      size: '크기',
+      format: '포맷',
+      quality: '화질',
+      exportPhoto: '사진 내보내기',
+      exporting: '내보내는 중',
+      exportedDone: '✓ 저장 완료',
+      savedToAlbum: '앨범에 저장됨',
+      outSize: '출력 크기',
+      fileFormat: '파일 형식',
+      jpgQuality: 'JPG 화질',
+      continueEdit: '이어서 편집',
+      backHome: '홈으로',
+      customFavTools: '자주 쓰는 도구 설정',
+      interfaceLang: '언어 설정',
+      langShort: '한국어',
+      langFull: '한국어',
+      replacePhoto: '사진 바꾸기',
+      deletePhoto: '사진 삭제',
+      pickPhotoTitle: '가져올 사진 선택',
+      camSampleTitle: '샘플 사진 선택',
+      filmPreset: '촬영 프리셋',
+      filmTc1: '따뜻한 네거티브',
+      filmOrig: '원본',
+      filmOrigDesc: '자연스러운 색감',
+      filmBw: '흑백',
+      filmBwDesc: '고대비 실버',
+      camSettings: '촬영 설정',
+      gridShort: '격자',
+      levelShort: '수평계',
+      flashLabel: '플래시',
+      proModeLabel: '프로 모드',
+      gridLine: '격자 안내선',
+      levelLine: '수평계',
+      keepRaw: 'RAW 원본 보관',
+      wheelDirNatural: '다이얼 방향: 눈금 당기기(왼쪽 +EV)',
+      wheelDirDirect: '다이얼 방향: 정방향 밀기(오른쪽 +EV)',
+      accountSettings: '계정 및 설정',
+      curAccount: '현재 계정',
+      signOut: '로그아웃',
+      deleteAccount: '계정 삭제',
+      delPhotoTitle: '이 사진을 삭제할까요?',
+      delPhotoDesc: '삭제하면 내 앨범에서 제거되며 복구할 수 없습니다.',
+      confirmDel: '삭제',
+      customLongEdge: '사용자 지정 긴 변',
+      customSizeDesc: '320 ~ 8192 사이의 픽셀 값을 입력하세요.',
+      customSizeErr: '320 ~ 8192 사이의 올바른 숫자를 입력하세요.',
+      toolAuto: '자동',
+      toolAdjust: '조정',
+      toolLocal: '부분',
+      toolWb: '화이트밸런스',
+      toolCrop: '자르기',
+      toolHeal: '복구',
+      localHint: '사진 위의 점선 원을 드래그해 조명 영역 지정',
+      wbHint: '왼쪽 차가움 · 0 원본 · 오른쪽 따뜻함',
+      healHint: '사진의 잡티를 탭하면 샘플링하여 복구합니다',
+      tabStyles: '스타일',
+      tabTools: '도구',
+      tabExport: '내보내기',
+      unedited: '조정 없음',
+      edited: '편집됨',
+      autoOnToast: '스마트 자동 보정 적용됨',
+      autoOffToast: '자동 보정 해제됨',
+      savedToolsToast: '자주 쓰는 도구가 저장되었습니다',
+      capturedToast: '앨범에 저장됨 · 좌측 썸네일로 바로 편집',
+      deletedToast: '앨범에서 삭제됨',
+      signedOutToast: '로그아웃되었습니다',
+      deletedAccToast: '데모 계정이 초기화되었습니다',
+      lastPhotoToast: '앨범에는 최소 1장의 사진이 필요합니다',
+      sizeOrig: '원본',
+      size2048: '2048 px',
+      size1080: '1080 px',
+      sizeCustom: '직접 입력…',
+      qual100: '원본 100%',
+      qual95: '높음 95%',
+      qual85: '표준 85%',
+      qual70: '작은 파일 70%',
+      healUnit: '곳',
+      countText: (n) => `기기 · 총 ${n}장`,
+      otherHeading: (n) => `기타 사진 · ${n}`,
+      styleActiveLabel: (name, isDef) => (isDef ? `${name} · 기본` : `${name} · 적용됨`),
+      guideSteps: [
+        { t: '편집 가이드 · 1/3', d: '사진을 선택하면 하단 스타일/도구/내보내기가 화면 흔들림 없이 제자리에서 전환됩니다.' },
+        { t: '편집 가이드 · 2/3', d: '노출·밝기·색온도 다이얼은 자유롭게 밀어 60fps 관성으로 조절하며, 더블 탭으로 즉시 0으로 복귀합니다.' },
+        { t: '편집 가이드 · 3/3', d: '사진을 길게 누르면 원본을 즉시 비교하고, 좌우 스와이프로 다음 사진을 넘길 수 있습니다.' }
+      ],
+      styles: [
+        { id: 'orig', name: '원본', filter: '' },
+        { id: 'natural', name: '자연', filter: 'contrast(1.06) saturate(1.12) brightness(1.03)' },
+        { id: 'warm', name: '따뜻함', filter: 'sepia(0.18) saturate(1.18) brightness(1.04) contrast(1.04)' },
+        { id: 'film', name: '필름', filter: 'contrast(1.12) saturate(0.92) sepia(0.14) brightness(0.99)' },
+        { id: 'bw', name: '흑백', filter: 'grayscale(1) contrast(1.24) brightness(1.02)' },
+        { id: 'cool', name: '청량', filter: 'hue-rotate(-10deg) saturate(0.92) contrast(1.08) brightness(1.02)' }
+      ],
+      adjParams: [
+        { id: 'bright', name: '밝기', desc: '왼쪽 어둡게 · 0 원본 · 오른쪽 밝게' },
+        { id: 'contrast', name: '대비', desc: '왼쪽 부드럽게 · 0 원본 · 오른쪽 선명하게' },
+        { id: 'hl', name: '하이라이트', desc: '왼쪽 밝은 영역 복원 · 오른쪽 강조' },
+        { id: 'shadow', name: '그림자', desc: '왼쪽 어둡게 · 오른쪽 암부 디테일 확보' },
+        { id: 'sat', name: '채도', desc: '왼쪽 차분하게 · 오른쪽 선명한 색감' }
+      ],
+      photoNames: ['창가', '도시의 조각', '그늘 아래 휴식', '거리의 색채', '오후의 건축', '페리의 순간', '커피와 빛', '호숫가 산책', '일상의 오브제'],
+      camShotName: (n) => `다크룸 스냅 ${n}`
+    }
   };
-  const PHOTOS = [
-    {src:'room.jpg',name:'窗边',date:'今天 · 14:32'},
-    {src:'gallery.jpg',name:'城市片段',date:'昨天 · 17:20'},
-    {src:'cat.jpg',name:'树荫下的小憩',date:'11月28日 · 10:16'},
-    {src:'art.jpg',name:'街角的色彩',date:'11月27日 · 16:08'},
-    {src:'house.jpg',name:'午后建筑',date:'11月26日 · 13:45'},
-    {src:'ferry.jpg',name:'渡轮时刻',date:'11月25日 · 18:12'},
-    {src:'cafe.jpg',name:'咖啡与光',date:'11月24日 · 11:33'},
-    {src:'lake.jpg',name:'湖畔漫步',date:'11月23日 · 09:27'},
-    {src:'case.jpg',name:'日常物件',date:'11月22日 · 15:21'}
-  ];
-  const PRESETS = [
-    {id:'original',name:'原图',filter:''}, {id:'natural',name:'自然',filter:'saturate(1.13) contrast(1.04)'},
-    {id:'warm',name:'暖调',filter:'sepia(.18) saturate(1.2)'}, {id:'film',name:'胶片',filter:'sepia(.26) contrast(.93) saturate(.78)'},
-    {id:'mono',name:'黑白',filter:'grayscale(1) contrast(1.18)'}, {id:'cool',name:'清冷',filter:'saturate(.75) hue-rotate(12deg) brightness(1.05)'}
-  ];
-  let persisted = null;
-  try { persisted = JSON.parse(localStorage.getItem('snapseed-darkroom-order-v1')); } catch (_) { /* Storage is optional in embedded previews. */ }
-  const validOrder = a => Array.isArray(a) && a.length===5 && new Set(a).size===5 && DEFAULT_ORDER.every(id=>a.includes(id));
-  const state = {view:null,order:validOrder(persisted)?persisted:DEFAULT_ORDER.slice(),photo:PHOTOS[0],auto:50,autoApplied:false,brightness:0,contrast:0,saturation:0,warmth:0,manualParam:'brightness',style:'original',styleStrength:75,toolTab:'全部',local:0,localPoint:null,crop:'原始',healPoints:[],history:[],redo:[],exportSize:'原始尺寸',exportFormat:'JPG',exportQuality:95,saved:false,customPhoto:null,savedCopies:[],rotation:0};
-  state.hiddenTools=window.SnapToolsUI?.readHiddenTools()||[];
-  let managerReturn='tools',sortReturn='editor';
-  let root,cleanup = null,compare=false,returnView='editor',editSnapshot=null,toastTimer;
-  const e = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const icon = (name,cls='') => `<span class="snap-icon ${cls}" aria-hidden="true">${window.ICONS?.[name]||window.ICONS?.tune||'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>'}</span>`;
-  const btn = (action,label,symbol,cls='',attrs='') => `<button type="button" class="snap-btn ${cls}" data-action="${action}" aria-label="${e(label)}" ${attrs}>${symbol?icon(symbol):''}<span>${e(label)}</span></button>`;
-  const top = (title,back='editor',right='') => `<header class="snap-top">${btn(back,'返回','arrow_back','icon-only')}<h1>${e(title)}</h1><div class="snap-top-actions">${right}</div></header>`;
-  const currentPreset = () => PRESETS.find(p=>p.id===state.style)||PRESETS[0];
-  const filter = original => original?'none':`brightness(${1+state.brightness/200+(state.autoApplied?state.auto*.0012:0)}) contrast(${1+state.contrast/200+(state.autoApplied?state.auto*.001:0)}) saturate(${1+state.saturation/100+(state.autoApplied?state.auto*.0014:0)}) sepia(${Math.max(0,state.warmth)/400}) ${currentPreset().filter}`;
-  const allPhotos = () => window.SnapLibrary?.list() || [...state.savedCopies,...(state.customPhoto?[state.customPhoto]:[]),...PHOTOS];
-  const photoEffects = () => window.SnapToolsEngine ? '<canvas class="snap-composite-preview" data-composite-preview aria-label="照片处理预览"></canvas>' : `${state.localPoint?`<img class="snap-local-preview" src="${e(state.photo.src)}" alt="" style="filter:${filter(false)} brightness(${1+state.local/160});clip-path:circle(19% at ${state.localPoint.x}% ${state.localPoint.y}%);transform:rotate(${state.rotation}deg)">`:''}${state.healPoints.map(p=>`<i class="snap-repair-preview" style="left:${p.x}%;top:${p.y}%"></i>`).join('')}`;
-  const photo = (extra='',cls='') => `<div class="snap-photo ${cls}" data-photo-zone><img class="snap-main-photo" src="${e(state.photo.src)}" alt="${e(state.photo.name)}" style="filter:${filter(false)};transform:rotate(${state.rotation}deg)"><div class="snap-photo-effects">${photoEffects()}</div>${extra}<span class="snap-compare-tag" hidden>原图</span></div>`;
-  const hint = text => `<div class="snap-photo-hint">${icon('compare')}<span>${text}</span></div>`;
-  function toast(text) {
-    const region = document.getElementById('snap-feedback');
-    if (!region) return;
-    clearTimeout(toastTimer);
-    const pill = document.createElement('div');
-    pill.className = 'snap-feedback-pill';
-    pill.textContent = text;
-    region.replaceChildren(pill);
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!reduced) {
-      const entrance = pill.animate([
-        { opacity: 0, transform: 'translateY(8px) scale(.98)' },
-        { opacity: 1, transform: 'translateY(0) scale(1)' }
-      ], { duration: 260, easing: 'cubic-bezier(.16,1,.3,1)' });
-      entrance.id = 'save-feedback-enter';
-    }
-    toastTimer = setTimeout(() => {
-      if (reduced) { pill.remove(); return; }
-      const leave = pill.animate([
-        { opacity: 1, transform: 'translateY(0)' },
-        { opacity: 0, transform: 'translateY(-5px)' }
-      ], { duration: 210, easing: 'cubic-bezier(.4,0,.7,.3)', fill: 'forwards' });
-      leave.id = 'save-feedback-exit';
-      leave.onfinish = () => pill.remove();
-    }, 1800);
-  }
-  function snapshot() { window.SnapToolsEngine?.ensureState(state);return Object.fromEntries(['auto','autoApplied','brightness','contrast','saturation','warmth','style','styleStrength','local','localPoint','crop','healPoints','rotation','fx','fxOrder'].map(k=>[k,structuredClone(state[k])])); }
-  function pushHistory() { state.history.push(snapshot());state.redo=[];state.saved=false; }
-  function applySnapshot(s) {Object.assign(state,structuredClone(s));window.SnapToolsEngine?.ensureState(state);}
-  function sameEditValue(before, after) {
-    if (before === after) return true;
-    if (!before || !after || typeof before !== 'object' || typeof after !== 'object') return false;
-    const keys = Object.keys(before);
-    return keys.length === Object.keys(after).length && keys.every(key =>
-      Object.hasOwn(after,key) && sameEditValue(before[key],after[key]));
-  }
-  function syncPhoto(){root.querySelectorAll('.snap-main-photo').forEach(img=>img.style.filter=filter(compare));root.querySelector('[data-action="view-original"]')?.classList.toggle('selected',compare);root.querySelector('[data-action="view-edited"]')?.classList.toggle('selected',!compare);root.querySelectorAll('.snap-photo-effects').forEach(el=>el.style.visibility=compare?'hidden':'visible');root.querySelectorAll('.snap-local-preview').forEach(img=>img.style.filter=filter(false)+' brightness('+(1+state.local/160)+')');}
-  function showComparison(active) {
-    compare = active;
-    syncPhoto();
-    root.querySelectorAll('[data-photo-zone]').forEach(zone => {
-      zone.classList.toggle('snap-comparing', active);
-      const tag = zone.querySelector('.snap-compare-tag');
-      if (tag) tag.hidden = !active;
-    });
-  }
-  function navigate(view) {
-    if(!state.photo&&!['album','camera','import'].includes(view))view='album';
-    if(view==='export'){
-      if(state.view!=='editor')navigate('editor');
-      window.SnapOutput.open(outputContext());
-      return;
-    }
-    if(view==='result'&&!window.SnapOutput.hasResult())view='editor';
-    window.SnapOutput?.close();
-    const previous = state.view;
-    const render = () => renderRoute(view);
-    return window.SnapMotion ? window.SnapMotion.navigate(root, previous, view, render) : render();
-  }
-  const albumView={heroId:null,scrollTop:0,anchorId:null,anchorOffset:0,signature:'',managing:false};
-  function rememberAlbumPosition(){
-    const scroller=root.querySelector('.snap-album-collection');if(!scroller)return;
-    const rect=scroller.getBoundingClientRect(),scale=rect.height/(scroller.clientHeight||rect.height||1),cards=[...scroller.querySelectorAll('[data-photo-id]')];
-    albumView.scrollTop=scroller.scrollTop;albumView.signature=cards.map(card=>card.dataset.photoId).join('|');
-    const anchor=cards.find(card=>{const box=card.getBoundingClientRect();return box.bottom>rect.top+2&&box.top<rect.bottom-2;});
-    albumView.anchorId=anchor?.dataset.photoId||null;albumView.anchorOffset=anchor?(anchor.getBoundingClientRect().top-rect.top)/scale:0;
-  }
-  function restoreAlbumPosition(){
-    const scroller=root.querySelector('.snap-album-collection');if(!scroller)return;
-    scroller.scrollTop=albumView.scrollTop;
-    const cards=[...scroller.querySelectorAll('[data-photo-id]')],signature=cards.map(card=>card.dataset.photoId).join('|');
-    if(albumView.signature&&signature!==albumView.signature&&albumView.anchorId){
-      const anchor=cards.find(card=>card.dataset.photoId===albumView.anchorId);
-      if(anchor){const rect=scroller.getBoundingClientRect(),scale=rect.height/(scroller.clientHeight||rect.height||1);scroller.scrollTop+=(anchor.getBoundingClientRect().top-rect.top)/scale-albumView.anchorOffset;}
-    }
-    scroller.dataset.motionRestoredScroll=String(scroller.scrollTop);
-  }
-  function renderRoute(view) {
-    if(state.view==='album')rememberAlbumPosition();
-    if(state.view==='album'&&view==='editor')editorPanel='tools';
-    if(view!=='album')albumView.managing=false;
-    if(['editor','album','tools','result'].includes(view))persistCurrentPhoto();
-    cleanup?.(); cleanup=null;window.SnapToolsEngine?.ensureState(state);compare=false;state.view=view;root.innerHTML='';root.className='snap-app';
-    if(view==='manage-tools'){
-      cleanup=window.SnapToolsUI.mountManager({root,state,top,btn,icon,
-        onSave:()=>{navigate(managerReturn);toast('工具面板已保存');},
-        onCancel:()=>navigate(managerReturn)});
-      return;
-    }
-    if(view==='sort'&&typeof window.SortScreen==='function'){
-      root.classList.add('snap-sort-host');
-      cleanup=window.SortScreen({host:root,order:state.order.slice(),icons:window.ICONS||{},
-        onSave:order=>{
-          if(!validOrder(order))return;
-          state.order=order.slice();
-          try{localStorage.setItem('snapseed-darkroom-order-v1',JSON.stringify(state.order));}catch(_){}
-          navigate(sortReturn);toast('常用工具顺序已保存');
-        },onCancel:()=>navigate(sortReturn)});
-      return;
-    }
-    const renderers={editor:renderEditor,album:renderAlbum,auto:renderAuto,manual:renderManual,tools:renderTools,style:renderStyle,result:renderResult,local:renderLocal,crop:renderCrop,heal:renderHeal,camera:()=>window.SnapLibrary?.renderCamera({top,btn,icon})||renderImport(),import:renderImport,tool:()=>window.SnapToolsUI?.renderTool({state,top,btn,photo,icon})||renderEditor()};
-    root.innerHTML=(renderers[view]||renderEditor)();
-    if(view==='album')restoreAlbumPosition();
-    if(['auto','manual','style','local','crop','heal','tool'].includes(view))editSnapshot=snapshot();
-    bindView();
-    if(view!=='camera'&&window.SnapToolsUI)cleanup=window.SnapToolsUI.bind(root,state,{btn,onCompare:showComparison});
-    if(view==='editor'){
-      const unbind=cleanup, stopPaging=bindEditorPaging();
-      const exportButton=root.querySelector('.snap-bottom-nav [data-action="export"]');
-      const tabState=new MutationObserver(()=>{
-        const open=exportButton.getAttribute('aria-expanded')==='true';
-        for(const button of root.querySelectorAll('[data-editor-tab]'))button.setAttribute('aria-pressed',String(!open&&button.dataset.editorTab===editorPanel));
-      });
-      tabState.observe(exportButton,{attributes:true,attributeFilter:['aria-expanded']});
-      cleanup=()=>{tabState.disconnect();stopPaging();unbind?.();};
-    }
-    if(view==='camera'&&window.SnapLibrary){
-      const unbind=cleanup,returnToAlbum=()=>navigate('album');
-      const stopCamera=window.SnapLibrary.mountCamera(root,{
-        onOpenAlbum:returnToAlbum,onCancel:returnToAlbum,
-        onCapture:photo=>Object.assign(albumView,{heroId:photo.id,scrollTop:0,anchorId:null,anchorOffset:0,signature:''}),
-        onFallback:()=>openLibraryPicker({camera:false,multiple:false}),onError:()=>{}
-      });
-      cleanup=()=>{unbind?.();stopCamera?.();};
-    }
-  }
-  function bindEditorPaging(){
-    const viewport=root.querySelector('[data-photo-pager]'), strip=viewport.querySelector('.snap-page-strip');
-    const controller=new AbortController(), signal=controller.signal;
-    // Keep the featured photo and the contact sheet in their displayed album order.
-    const photos=allPhotos(), key=p=>p.id||p.src;
-    const featured=photos.findIndex(p=>key(p)===albumView.heroId);
-    if(featured>0)photos.unshift(photos.splice(featured,1)[0]);
-    const index=photos.findIndex(p=>key(p)===key(state.photo));
-    const adjacent=step=>index<0?null:photos[index+step];
-    let gesture=null, animation=null, offset=0, revision=0, holdTimer=0;
-    const transform=x=>'translate3d('+x+'px,0,0)';
-    const move=x=>{offset=x;strip.style.transform=transform(x);};
-    const reduce=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    function prepareNeighbor(step){
-      const next=adjacent(step);
-      if(!next)return;
-      const image=new Image();
-      image.className='snap-page-neighbor';
-      image.style.left=(step*100)+'%';
-      image.alt='';image.draggable=false;image.decoding='async';image.src=next.src;
-      strip.append(image);
-      const saved=window.SnapLibrary?.getEdits(next.id)||sessionEdits.get(next.src);
-      const edited=saved&&(saved.autoApplied||saved.brightness||saved.contrast||saved.saturation||saved.warmth||
-        saved.rotation||saved.localPoint||saved.healPoints?.length||saved.fxOrder?.length||
-        (saved.style&&saved.style!=='original')||(saved.crop&&saved.crop!=='原始'));
-      if(!edited||!window.SnapPreview)return;
-      const spec=window.SnapToolsEngine.previewState({...saved,photo:next});
-      window.SnapPreview.render(spec,{maxSize:540,fallbackSize:360},false,signal).then(bitmap=>{
-        if(!bitmap)return;
-        try {
-          if(signal.aborted)return;
-          const canvas=document.createElement('canvas');
-          canvas.className=image.className;canvas.style.left=image.style.left;
-          canvas.setAttribute('aria-hidden','true');canvas.width=bitmap.width;canvas.height=bitmap.height;
-          canvas.getContext('2d').drawImage(bitmap,0,0);
-          image.replaceWith(canvas);
-        } finally {bitmap.close?.();}
-      }).catch(()=>{}); // The source image remains available while an edited preview is unavailable.
-    }
-    prepareNeighbor(-1);prepareNeighbor(1);
+  /* =========================================================================
+   * 2. SHARED 60FPS PHYSICAL ROLLING WHEEL CLASS
+   * ========================================================================= */
+  class RollingWheel {
+    constructor(opts) {
+      this.box = opts.box;
+      this.track = opts.track;
+      this.readout = opts.readout;
+      this.min = opts.min;
+      this.max = opts.max;
+      this.step = opts.step;
+      this.majorStep = opts.majorStep;
+      this.subDivisions = opts.subDivisions || 1; // ticks between steps
+      this.pxPerUnit = opts.pxPerUnit;
+      this.defaultVal = opts.defaultVal !== undefined ? opts.defaultVal : 0;
+      this.format = opts.format || ((v) => String(Math.round(v)));
+      this.labelFormat = opts.labelFormat || null;
+      this.showLabels = opts.showLabels !== false;
+      this.getNaturalDir = opts.getNaturalDir || (() => true);
+      this.onChange = opts.onChange || (() => {});
+      this.onDragStart = opts.onDragStart || (() => {});
+      this.onDragEnd = opts.onDragEnd || (() => {});
 
-    function interrupt(){
-      if(!animation)return;
-      const matrix=getComputedStyle(strip).transform;
-      const current=matrix==='none'?0:new DOMMatrixReadOnly(matrix).m41;
-      animation.cancel();animation=null;move(current);
+      this.value = this.defaultVal;
+      this.dragging = false;
+      this.pointerId = null;
+      this.lastX = 0;
+      this.lastT = 0;
+      this.velocity = 0;
+      this.rafId = 0;
+      this.lastTapTime = 0;
+
+      this.buildTicks();
+      this.render();
+      this.bindEvents();
     }
-    async function settle(step,keyboard=false){
-      const request=++revision, neighbor=step&&adjacent(step);
-      const end=neighbor?-step*viewport.clientWidth:0, start=offset;
-      move(end);
-      if(!reduce()&&Math.abs(end-start)>1){
-        animation=strip.animate([{transform:transform(start)},{transform:transform(end)}],
-          {duration:Math.min(245,115+140*Math.abs(end-start)/Math.max(1,viewport.clientWidth)),easing:'cubic-bezier(.2,.75,.25,1)'});
-        try{await animation.finished;}catch{return;}
-      }
-      if(signal.aborted||request!==revision)return;
-      animation=null;
-      if(!neighbor)return;
-      const selected=await selectPhotoById(key(neighbor),'editor',()=>!signal.aborted&&request===revision);
-      if(!selected&&!signal.aborted&&request===revision)move(0);
-      if(selected&&keyboard)root.querySelector('[data-photo-pager]')?.focus({preventScroll:true});
+
+    reconfigure(cfg) {
+      this.stopAnim();
+      Object.assign(this, cfg);
+      this.value = this.clamp(cfg.value !== undefined ? cfg.value : this.defaultVal);
+      this.buildTicks();
+      this.render();
     }
-    const listen=(target,type,handler)=>target.addEventListener(type,handler,{signal});
-    listen(viewport,'pointerdown',event=>{
-      if(!event.isPrimary||event.button!==0||gesture)return;
-      ++revision;interrupt();clearTimeout(holdTimer);
-      const scale=viewport.clientWidth/Math.max(1,viewport.getBoundingClientRect().width);
-      gesture={id:event.pointerId,x:event.clientX,y:event.clientY,base:offset,scale,mode:Math.abs(offset)>1?'drag':'pending',
-        recentX:event.clientX,recentTime:event.timeStamp,velocity:0,wasComparing:compare};
-      const contact=gesture;
-      if(contact.mode==='pending')holdTimer=setTimeout(()=>{
-        if(gesture!==contact||contact.mode!=='pending')return;
-        contact.mode='compare';showComparison(true);
-      },300);
-      viewport.setPointerCapture(event.pointerId);
-    });
-    function track(event){
-      const g=gesture;if(!g||event.pointerId!==g.id||g.mode==='compare'||g.mode==='vertical')return;
-      const dx=event.clientX-g.x,dy=event.clientY-g.y;
-      if(g.mode==='pending'){
-        if(Math.max(Math.abs(dx),Math.abs(dy))<7)return;
-        clearTimeout(holdTimer);
-        g.mode=Math.abs(dx)>Math.abs(dy)*1.15?'drag':'vertical';
-        if(g.mode!=='drag')return;
-      }
-      const dt=event.timeStamp-g.recentTime;
-      if(dt>0&&event.clientX!==g.recentX){
-        g.velocity=(event.clientX-g.recentX)*g.scale/dt;
-        g.recentX=event.clientX;g.recentTime=event.timeStamp;
-      }
-      const width=viewport.clientWidth,raw=g.base+dx*g.scale;
-      const travel=adjacent(raw<0?1:-1)?Math.max(-width,Math.min(width,raw)):Math.sign(raw)*Math.min(34,Math.abs(raw)*.18);
-      move(reduce()?0:travel);
+
+    clamp(v) {
+      return Math.max(this.min, Math.min(this.max, v));
     }
-    listen(viewport,'pointermove',track);
-    function finish(event,cancelled){
-      const g=gesture;if(!g||g.id!==event.pointerId)return;
-      if(!cancelled)track(event);
-      gesture=null;clearTimeout(holdTimer);
-      if(g.mode==='compare')showComparison(g.wasComparing);
-      if(g.mode!=='drag')return;
-      const dx=g.base+(event.clientX-g.x)*g.scale;
-      const flick=event.timeStamp-g.recentTime<90&&Math.abs(g.velocity)>.5&&Math.sign(g.velocity)===Math.sign(dx)&&Math.abs(dx)>18;
-      const commit=!cancelled&&(flick||Math.abs(dx)>Math.min(84,viewport.clientWidth*.22));
-      settle(commit?(dx<0?1:-1):0);
-    }
-    listen(viewport,'pointerup',e=>finish(e,false));
-    listen(viewport,'pointercancel',e=>finish(e,true));
-    listen(viewport,'lostpointercapture',e=>finish(e,true));
-    listen(viewport,'contextmenu',e=>e.preventDefault());
-    listen(viewport,'keydown',e=>{
-      const step=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;
-      if(!step||gesture||e.repeat||!adjacent(step))return;
-      e.preventDefault();interrupt();settle(step,true);
-    });
-    return ()=>{clearTimeout(holdTimer);++revision;animation?.cancel();controller.abort();};
-  }
-  let editorPanel='tools';
-  function editorPanelContent(){
-    if(editorPanel==='style'){
-      return `<header><h2>样式</h2></header><div class="snap-dock-presets">${PRESETS.map(p=>
-        `<button type="button" data-action="dock-preset:${p.id}" data-control="style" aria-pressed="${state.style===p.id}"><img src="${e(state.photo.src)}" style="filter:${p.filter||'none'}" alt=""><span>${p.name}</span></button>`
-      ).join('')}</div>`;
-    }
-    const catalog=window.SnapToolsUI?.catalog()||[];
-    const extras=catalog.filter(tool=>!state.order.includes(tool.id));
-    const visible=[...state.order.map(id=>({id,...TOOLS[id]})),...extras]
-      .filter(tool=>!state.hiddenTools.includes(tool.id));
-    const shortcuts=[['lookNatural','自然','natural'],['lookCool','清冷','cool']]
-      .filter(([id])=>!state.hiddenTools.includes(id))
-      .map(([,name,preset])=>btn('dock-preset:'+preset,name,'palette'));
-    return `<header><h2>常用工具</h2>${btn('manage-tools','自定义','grid_view')}</header><div class="snap-dock-tools">
-      ${visible.map(tool=>btn(tool.id==='rotate'?'rotate':'open:'+tool.id,tool.name,tool.icon)).join('')}${shortcuts.join('')}</div>`;
-  }
-  function chooseEditorPanel(panel){
-    const dock=root.querySelector('.snap-editor-dock');
-    if(!dock)return;
-    window.SnapOutput?.close();
-    if(editorPanel!==panel){
-      editorPanel=panel;
-      dock.innerHTML=editorPanelContent();
-    }
-    for(const button of root.querySelectorAll('[data-editor-tab]'))button.setAttribute('aria-pressed',String(button.dataset.editorTab===editorPanel));
-  }
-  function applyDockPreset(id){
-    const preset=PRESETS.find(item=>item.id===id);
-    if(!preset||state.style===id)return;
-    pushHistory();
-    state.style=id;
-    showComparison(false);
-    for(const button of root.querySelectorAll('.snap-dock-presets button'))button.setAttribute('aria-pressed',String(button.dataset.action==='dock-preset:'+id));
-    const control=root.querySelector('[data-action="dock-preset:'+id+'"]');
-    if(control){control.dataset.control='style';control.dispatchEvent(new Event('input',{bubbles:true}));}
-    root.querySelector('[data-action="undo"]').disabled=false;
-    root.querySelector('[data-action="redo"]').disabled=true;
-    persistCurrentPhoto();
-  }
-  function renderEditor(){
-    const right=btn('undo','撤销','undo','icon-only',state.history.length?'':'disabled')+btn('redo','重做','redo','icon-only',state.redo.length?'':'disabled')+btn('photo-options','照片选项','more_vert','icon-only','aria-haspopup="dialog"');
-    const tab=(key,label,symbol)=>btn(key,label,symbol,'',`data-editor-tab="${key}" aria-controls="snap-editor-dock" aria-pressed="${editorPanel===key}"`);
-    return top(state.photo.name,'album',right)+`<main class="snap-editor-area"><div class="snap-page-viewport" role="region" data-photo-pager tabindex="0" aria-label="照片，左右滑动或使用方向键切换"><div class="snap-page-strip">${photo()}</div>${hint(allPhotos().length>1?'左右滑动切换 · 按住查看原图':'按住照片查看原图')}</div></main><div class="snap-editor-meta"><div class="snap-version-tabs"><button data-action="view-original">原片</button><span>／</span><button data-action="view-edited" class="selected">已编辑</button></div><span class="snap-aspect-ratio" aria-label="照片长宽比">${state.crop==='原始'?'3:2':state.crop}</span></div><section class="snap-editor-dock" id="snap-editor-dock">${editorPanelContent()}</section><nav class="snap-bottom-nav" aria-label="编辑面板">${tab('style','样式','palette')}${tab('tools','工具','tune')}${btn('export','导出','ios_share','','aria-expanded="false"')}</nav>`;
-  }
-  function renderAlbum(){
-    const photos=allPhotos();
-    const managing=Boolean(albumView.managing);
-    const count=photos.length;
-    const status=window.SnapLibrary?.getStatus();
-    const statusNote=status?.mode==='memory'&&status.reason
-      ? '<p class="snap-library-storage-note" role="status">本地存储暂不可用，新增照片与编辑暂存于本次会话。</p>' : '';
-    const profileIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="9" r="2.7"/><path d="M5.5 18c2.6-4.3 10.4-4.3 13 0"/></svg>';
-    const helpIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9.2a3 3 0 0 1 6 .3c0 2.3-3 2.4-3 5"/><path d="M12 17h.01"/></svg>';
-    const header=`<header class="snap-album-top">
-      <div class="snap-album-toolbar">
-        <div class="snap-album-source">${profileIcon}<span>本机照片</span></div>
-        ${btn('toggle-album-management',managing?'完成':'管理',null,'snap-album-manage',`aria-pressed="${managing}" ${count?'':'disabled'}`)}
-        <div class="snap-album-help"><button popovertarget="snap-album-instructions" type="button" aria-label="相册帮助">${helpIcon}</button><div id="snap-album-instructions" popover>点照片开始编辑。轻点「管理」可删除照片。</div></div>
-      </div>
-      <div class="snap-album-title"><h1>我的相册</h1><span>${count} 张照片</span></div>
-    </header>`;
-    const footer=`<footer class="snap-album-bottom">${btn('import','添加照片','add_photo_alternate','snap-primary')}${btn('camera','拍照','photo_camera','snap-secondary')}</footer>`;
-    if(!count)return header+statusNote+'<main class="snap-album-collection snap-album-empty"><h2>相册还没有照片</h2><p>添加照片或拍照后，会显示在这里。</p></main>'+footer;
-    if(!photos.some(p=>(p.id||p.src)===albumView.heroId))albumView.heroId=photos[0].id||photos[0].src;
-    const heroIndex=photos.findIndex(p=>(p.id||p.src)===albumView.heroId);
-    const hero=photos[heroIndex];
-    const action=(index)=>managing?'ask-delete-photo':`select-photo:${index}`;
-    const deleteMark=managing?'<b class="snap-album-remove" aria-hidden="true">−</b>':'';
-    const cards=photos.map((photo,index)=>index===heroIndex?'':`
-      <button type="button" class="snap-album-photo" data-action="${action(index)}" data-photo-id="${e(photo.id||photo.src)}" aria-label="${managing?'删除':'编辑'}${e(photo.name)}">
-        <img src="${e(photo.src)}" alt=""><span>${e(photo.name)}</span>${deleteMark}
-      </button>`).join('');
-    return `${header}${statusNote}<main class="snap-album-collection">
-      <button type="button" class="snap-album-hero" data-action="${action(heroIndex)}" data-photo-id="${e(hero.id||hero.src)}" aria-label="${managing?'删除':'继续编辑'}${e(hero.name)}">
-        <img src="${e(hero.src)}" alt=""><div class="snap-hero-caption"><div><span>最近编辑</span><h2>${e(hero.name)}</h2></div><span class="snap-hero-continue">${managing?'删除照片':`继续编辑${icon('arrow_forward')}`}</span></div>${deleteMark}
-      </button>
-      ${count>1?`<div class="snap-contact-heading"><h2>照片列表</h2><span>${count-1} 张照片</span></div><div class="snap-album-grid">${cards}</div>`:''}
-    </main>${footer}`;
-  }
-  function renderImport(){return top('添加照片','album')+`<main class="snap-import-screen"><div class="snap-import-symbol">${icon('add_photo_alternate')}</div><h2>把照片带进暗房</h2><p>可一次选择多张照片。<br>每张照片分别保留自己的编辑记录。</p>${btn('import-pick',state.importBusy?'正在添加照片…':'选择照片','photo_library','snap-primary',state.importBusy?'disabled':'')}${btn('camera','打开相机','photo_camera','snap-secondary')}<p class="snap-import-status" role="status">${e(state.importStatus||'支持浏览器可读取的照片格式，单张最大 35 MB。')}</p></main>`;}
-  const editTop = title => top(title,'cancel-edit',btn('reset-edit','重置','undo','icon-only'));
-  const editBottom = label => `<footer class="snap-edit-footer">${btn('cancel-edit','取消','close')}${label?`<span>${e(label)}</span>`:''}${btn('apply-edit','应用','check','snap-confirm')}</footer>`;
-  const slider = (key,value,min,max,label,suffix='') => `<div class="snap-slider-label"><label for="snap-range">${e(label)}</label><output id="snap-range-value">${value>0&&min<0?'+':''}${window.SnapToolsUI?.formatNumber(value)??value}${suffix}</output></div><input id="snap-range" class="snap-range" data-control="${key}" type="range" min="${min}" max="${max}" step="0.1" value="${value}" aria-label="${e(label)}"><div class="snap-range-ends"><span>${min}${suffix}</span><span>${max}${suffix}</span></div>`;
-  function renderAuto(){return editTop('自动调整')+`<main class="snap-edit-photo-area">${photo(hint('按住照片查看原图'))}</main><section class="snap-controls"><div class="snap-control-heading">${icon('auto_fix_high')}<div><h2>自然增强</h2><p>保留照片的光线与色彩层次</p></div><button class="snap-toggle ${state.autoApplied?'on':''}" role="switch" aria-checked="${state.autoApplied}" data-action="toggle-auto" aria-label="启用自动调整"><i></i></button></div>${slider('auto',state.auto,-100,100,'调整强度','%')}</section>`+editBottom('自动调整');}
-  const PARAMS={brightness:['亮度','wb_sunny'],contrast:['对比度','contrast'],saturation:['饱和度','palette'],warmth:['暖色调','thermostat']};
-  function renderManual(){return editTop('基础调整')+`<main class="snap-edit-photo-area">${photo(hint('按住照片查看原图'))}</main><section class="snap-controls">${slider(state.manualParam,state[state.manualParam],-100,100,PARAMS[state.manualParam][0])}<div class="snap-param-tabs">${Object.entries(PARAMS).map(([id,[name,sym]])=>btn('param:'+id,name,sym,state.manualParam===id?'selected':'')).join('')}</div></section>`+editBottom('基础调整');}
-  const GROUPS=[{name:'基础调整',tab:'优化',items:[['调整','tune','open:adjust'],['自动调整','auto_fix_high','open:auto'],['局部调整','center_focus_strong','open:local'],['白平衡','thermostat','open:whiteBalance']]},{name:'构图与修复',tab:'修复',items:[['剪裁','crop','open:crop'],['旋转','rotate_right','rotate'],['修复','healing','open:heal']]},{name:'风格与效果',tab:'样式',items:[['色彩风格','palette','style'],['黑白','filter_b_and_w','preset:mono'],['胶片','grain','preset:film'],['暖调','wb_sunny','preset:warm']]}];
-  function renderTools(){if(window.SnapToolsUI)return window.SnapToolsUI.renderLibrary({state,top,btn,icon,photo});return top('工具','editor',btn('sort','自定义','grid_view','icon-only'))+`<div class="snap-tools-preview">${photo()}</div><div class="snap-category-tabs">${['全部','优化','修复','样式'].map(tab=>`<button data-action="category:${tab}" class="${state.toolTab===tab?'selected':''}">${tab}</button>`).join('')}</div><main class="snap-tool-groups">${GROUPS.filter(g=>state.toolTab==='全部'||g.tab===state.toolTab).map(g=>`<section><h2>${g.name}</h2><div class="snap-tool-grid">${g.items.map(([name,sym,action])=>btn(action,name,sym)).join('')}</div></section>`).join('')}<button class="snap-sort-link" data-action="sort">${icon('drag_handle')}<span>整理常用工具<span class="snap-small">调整下方工具栏的显示顺序</span></span>${icon('chevron_right')}</button></main><footer class="snap-tools-footer">${btn('editor','关闭工具','keyboard_arrow_down')}</footer>`;}
-  function renderStyle(){return editTop('样式')+`<main class="snap-edit-photo-area">${photo(hint('按住照片查看原图'))}</main><section class="snap-style-controls"><div class="snap-style-list">${PRESETS.map(p=>`<button class="snap-preset ${p.id===state.style?'selected':''}" data-action="style:${p.id}"><img src="${e(state.photo.src)}" style="filter:${p.filter}" alt=""><span>${p.name}</span></button>`).join('')}</div>${state.style==='original'?'':'<div class="snap-style-strength">'+slider('styleStrength',state.styleStrength,0,100,'样式强度','%')+'</div>'}</section>`+editBottom('样式');}
-  const outputContext=()=>({state,root,top,btn,e,icon,navigate,toast,createBlob});
-  function renderResult(){return window.SnapOutput.result(outputContext());}
-  function renderLocal(){return editTop('局部调整')+`<main class="snap-edit-photo-area">${photo(`<div class="snap-local-layer">${state.localPoint?`<span class="snap-local-pin" style="left:${state.localPoint.x}%;top:${state.localPoint.y}%">亮</span>`:''}</div><span class="snap-photo-instruction">点照片可移动调整点</span>`)}</main><section class="snap-controls">${slider('local',state.local,-100,100,'局部亮度')}<p class="snap-subtle">移动滑杆，调整标记附近的亮度。</p></section>`+editBottom('局部调整');}
-  function renderCrop(){return editTop('剪裁')+`<main class="snap-edit-photo-area">${photo('<div class="snap-crop-grid"><i></i><i></i><i></i><i></i></div>','snap-crop '+(state.crop==='1:1'?'square':state.crop==='4:3'?'four-three':''))}</main><section class="snap-controls"><h2 class="snap-control-title">选择画面比例</h2><div class="snap-ratio-tabs">${['原始','1:1','4:3','16:9'].map(r=>`<button data-action="ratio:${r}" class="${state.crop===r?'selected':''}">${r}</button>`).join('')}</div><p class="snap-subtle">居中保留主体，应用后保存剪裁比例。</p></section>`+editBottom('剪裁');}
-  function renderHeal(){return editTop('修复')+`<main class="snap-edit-photo-area">${photo(`<div class="snap-heal-layer">${state.healPoints.map(p=>`<i style="left:${p.x}%;top:${p.y}%"></i>`).join('')}</div><span class="snap-photo-instruction">轻点照片标记需要修复的小区域</span>`)}</main><section class="snap-controls"><div class="snap-control-heading">${icon('healing')}<div><h2>小范围修复</h2><p>已标记 ${state.healPoints.length} 个区域</p></div>${btn('heal-undo','撤销标记','undo','icon-only')}</div><p class="snap-subtle">每次轻点添加一个修复点，可随时撤销。</p></section>`+editBottom('修复');}
-  function bindView(){
-    const ratioLabel=root.querySelector('.snap-aspect-ratio'),ratioImage=root.querySelector('.snap-main-photo');if(ratioLabel&&ratioImage){const updateRatio=()=>{if(state.crop!=='原始'){ratioLabel.textContent=state.crop;return;}let r=ratioImage.naturalWidth/ratioImage.naturalHeight;if(state.rotation%180)r=1/r;const common=[[1,'1:1'],[3/2,'3:2'],[4/3,'4:3'],[16/9,'16:9'],[2,'2:1'],[2/3,'2:3'],[3/4,'3:4'],[9/16,'9:16'],[.5,'1:2']];ratioLabel.textContent=common.reduce((a,b)=>Math.abs(a[0]-r)<Math.abs(b[0]-r)?a:b)[1];};ratioImage.addEventListener('load',updateRatio,{once:true});if(ratioImage.complete)updateRatio();}
-    const range = root.querySelector('#snap-range');
-    if (range) {
-      const key = range.dataset.control;
-      const output = root.querySelector('#snap-range-value');
-      const autoSwitch = root.querySelector('.snap-toggle');
-      range.addEventListener('input', () => {
-        state[key] = range.valueAsNumber;
-        if (key === 'auto' && !state.autoApplied) {
-          state.autoApplied = true;
-          autoSwitch?.classList.add('on');
-          autoSwitch?.setAttribute('aria-checked','true');
-        }
-        if (!window.SnapToolsUI || !window.SnapToolsEngine) {
-          const sign = state[key] > 0 && Number(range.min) < 0 ? '+' : '';
-          const unit = ['auto','styleStrength'].includes(key) ? '%' : '';
-          output.textContent = sign + state[key] + unit;
-        }
-        if (!window.SnapToolsEngine) syncPhoto();
-      });
-    }
-    if(!window.SnapLibrary)root.querySelectorAll('input[type=file]').forEach(input=>input.addEventListener('change',ev=>{const file=ev.target.files?.[0];if(!file)return;const src=URL.createObjectURL(file);state.customPhoto={src,name:file.name.replace(/\.[^.]+$/,''),date:'刚刚添加'};state.photo=state.customPhoto;resetEdits();navigate('editor');toast('照片已添加');}));
-    const zone=root.querySelector('[data-photo-zone]');if(zone&&!window.SnapToolsUI&&state.view!=='editor'){zone.addEventListener('pointerdown',ev=>{if(state.view==='local'||state.view==='heal'){const b=zone.getBoundingClientRect(),p={x:(ev.clientX-b.left)/b.width*100,y:(ev.clientY-b.top)/b.height*100};if(state.view==='local')state.localPoint=p;else state.healPoints.push(p);const previous=editSnapshot;navigate(state.view);editSnapshot=previous;return;}if(ev.pointerType==='mouse'&&ev.button!==0)return;compare=true;syncPhoto();zone.querySelector('.snap-compare-tag').hidden=false;try{zone.setPointerCapture(ev.pointerId)}catch(_){} });const end=()=>{compare=false;syncPhoto();const tag=zone.querySelector('.snap-compare-tag');if(tag)tag.hidden=true;};zone.addEventListener('pointerup',end);zone.addEventListener('pointercancel',end);zone.addEventListener('lostpointercapture',end);}
-  }
-  function resetEdits(){Object.assign(state,{auto:50,autoApplied:false,brightness:0,contrast:0,saturation:0,warmth:0,style:'original',styleStrength:75,local:0,localPoint:null,crop:'原始',healPoints:[],rotation:0,history:[],redo:[],saved:false,fx:{},fxOrder:[],_fxSource:state.photo.src});}
-  let libraryInitPromise=null,photoSelectionEpoch=0,libraryUnsubscribe=null;
-  const sessionEdits=new Map();
-  const LAST_PHOTO_KEY='snapseed-darkroom-current-photo-v1';
-  function rebindSource(value,src){
-    if(!value||typeof value!=='object')return value;
-    for(const key of Object.keys(value)){if(key==='_fxSource')value[key]=src;else if(value[key]&&typeof value[key]==='object')rebindSource(value[key],src);}
-    return value;
-  }
-  function loadPhotoEdits(photo){
-    state.photo=photo;resetEdits();const stored=window.SnapLibrary?.getEdits(photo.id)||sessionEdits.get(photo.src);
-    if(stored){const saved=rebindSource(structuredClone(stored),photo.src);applySnapshot(saved);state._fxSource=photo.src;state.history=Array.isArray(saved.history)?saved.history:[];state.redo=Array.isArray(saved.redo)?saved.redo:[];}
-    if(photo.id)try{localStorage.setItem(LAST_PHOTO_KEY,photo.id);}catch(_){}
-  }
-  async function persistCurrentPhoto(){
-    const library=window.SnapLibrary,photoId=state.photo?.id;
-    if(!state.photo?.src)return {saved:false,persistent:false};
-    const journal={...snapshot(),history:structuredClone(state.history.slice(-30)),redo:structuredClone(state.redo.slice(-30)),saved:Boolean(state.saved)};
-    if(!library||!photoId){sessionEdits.set(state.photo.src,journal);return {saved:true,persistent:false};}
-    try{const persistent=await library.saveEdits(photoId,journal);return {saved:true,persistent:Boolean(persistent),photoId};}
-    catch(error){return {saved:false,persistent:false,photoId,error:error.message};}
-  }
-  async function initLibrary(options={}){
-    if(!window.SnapLibrary)return null;
-    if(libraryInitPromise)return libraryInitPromise;
-    libraryInitPromise=(async()=>{
-      const library=window.SnapLibrary;await library.ready;
-      let previous;try{previous=localStorage.getItem(LAST_PHOTO_KEY);}catch(_){}
-      const requested=options.photoId||previous||library.builtinId(state.photo.src)||'builtin:room';
-      const photo=library.get(requested)||library.selectBuiltin(requested)||library.list()[0];
-      if(photo)loadPhotoEdits(photo);
-      else state.photo=null;
-      if(!libraryUnsubscribe)libraryUnsubscribe=library.subscribe(event=>{
-        if(event.type==='removed'){
-          if(state.photo?.id===event.photoId){
-            sessionEdits.delete(state.photo.src);
-            if(event.photos.length)loadPhotoEdits(event.photos[0]);
-            else{
-              state.photo=null;
-              try{localStorage.removeItem(LAST_PHOTO_KEY);}catch(_){}
-            }
+
+    buildTicks() {
+      this.track.innerHTML = '';
+      const totalSteps = Math.round((this.max - this.min) / this.step);
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i <= totalSteps; i++) {
+        const val = +(this.min + i * this.step).toFixed(4);
+        const x = val * this.pxPerUnit;
+        const isMajor = Math.abs(Math.round(val / this.majorStep) * this.majorStep - val) < 1e-3;
+        const isThird = !isMajor && this.subDivisions > 1 && (i % this.subDivisions === 0);
+
+        const tick = document.createElement('div');
+        tick.className = 'w-tick ' + (isMajor ? 'major' : (isThird ? 'third' : 'sub'));
+        tick.style.left = `${x}px`;
+        frag.appendChild(tick);
+
+        if (this.showLabels && isMajor && this.labelFormat) {
+          const text = this.labelFormat(val);
+          if (text !== null && text !== '') {
+            const lbl = document.createElement('div');
+            lbl.className = 'w-lbl';
+            lbl.style.left = `${x}px`;
+            lbl.textContent = text;
+            frag.appendChild(lbl);
           }
-          if(!event.photos.length)albumView.managing=false;
         }
-        if(['added','removed','storage'].includes(event.type)&&state.view==='album')navigate('album');
-      });
-      return photo;
-    })();
-    return libraryInitPromise;
-  }
-  async function selectPhotoById(photoId,view='editor',stillCurrent=()=>true){
-    const ticket=++photoSelectionEpoch,library=window.SnapLibrary;
-    if(library)await library.ready;
-    if(ticket!==photoSelectionEpoch||!stillCurrent())return null;
-    const photo=library ? library.get(photoId)||library.selectBuiltin(photoId) : allPhotos().find(p=>(p.id||p.src)===photoId);
-    if(!photo)return null;
-    if((state.photo?.id||state.photo?.src)!==(photo.id||photo.src)){
-      await persistCurrentPhoto();
-      if(ticket!==photoSelectionEpoch||!stillCurrent()||(library&&!library.get(photo.id)))return null;
-      loadPhotoEdits(photo);
-    }
-    navigate(view);return photo;
-  }
-  async function openLibraryPicker(options={}){
-    const library=window.SnapLibrary;if(!library||state.importBusy)return [];
-    state.importBusy=true;state.importStatus='请选择要添加的照片。';navigate('import');
-    try{
-      const photos=await library.pickFiles({camera:Boolean(options.camera),multiple:options.multiple!==false&&!options.camera});
-      state.importBusy=false;
-      const skipped=library.getLastImportErrors?.().length||0;
-      if(photos.length===1){await selectPhotoById(photos[0].id);toast('照片已添加');}
-      else if(photos.length>1){albumView.scrollTop=0;albumView.anchorId=null;albumView.signature='';navigate('album');toast(`已添加 ${photos.length} 张照片${skipped?'，另有 '+skipped+' 张无法读取':''}`);}
-      else{state.importStatus='尚未选择照片，可以重新选择或返回相册。';navigate('import');}
-      return photos;
-    }catch(error){state.importBusy=false;state.importStatus=error.message||'照片无法读取，请换一个文件重试。';navigate('import');return [];}
-  }
-  window.SnapseedLibraryBridge={init:initLibrary,persistCurrent:persistCurrentPhoto,selectPhotoById,selectBuiltin:(key,view='editor')=>selectPhotoById(window.SnapLibrary?.builtinId(key)||key,view)};
-  function openEdit(view){returnView=state.view==='tools'?'tools':'editor';const before=snapshot();const tool=window.SnapToolsUI?.find(view);if(tool&&!tool.legacy){state.activeTool=tool.id;state.fx[tool.id]??=window.SnapToolsEngine.defaultsFor(tool.id);if(!state.fxOrder.includes(tool.id))state.fxOrder.push(tool.id);navigate('tool');}else{if(view==='auto')state.autoApplied=true;if(view==='local'&&!state.localPoint)state.localPoint={x:50,y:50};navigate(tool?.legacy||view);}editSnapshot=before;}
-  function dismissOverlay(scrim,onDone){
-    if(!scrim||scrim.classList.contains('snap-closing'))return;
-    if(matchMedia('(prefers-reduced-motion:reduce)').matches){scrim.remove();onDone?.();return;}
-    scrim.classList.add('snap-closing');scrim.style.pointerEvents='none';
-    setTimeout(()=>{if(scrim.isConnected)scrim.remove();onDone?.();},200);
-  }
-  function showPhotoOptions(){
-    root.querySelector('.snap-menu-scrim')?.remove();
-    const scrim=document.createElement('div');scrim.className='snap-menu-scrim';
-    scrim.innerHTML=`<section class="snap-photo-menu" role="dialog" aria-modal="true" aria-labelledby="snap-options-title"><div class="snap-menu-heading"><h2 id="snap-options-title">照片选项</h2></div><button data-action="view-original">${icon('compare')}<span>查看原图<small>对比拍摄时的原始效果</small></span>${icon('chevron_right')}</button><button data-action="sort">${icon('grid_view')}<span>自定义常用工具<small>按照习惯调整工具顺序</small></span>${icon('chevron_right')}</button><button data-action="album">${icon('photo_library')}<span>更换照片<small>从相册中选择其他照片</small></span>${icon('chevron_right')}</button></section>`;
-    if(window.SnapLibrary?.get(state.photo.id)){
-      const item=document.createElement('button');
-      item.className='snap-delete-action';item.dataset.action='ask-delete-photo';item.dataset.photoId=state.photo.id;item.textContent='删除照片';
-      scrim.querySelector('section').append(item);
-    }
-    root.append(scrim);scrim.addEventListener('click',ev=>{if(ev.target===scrim)dismissOverlay(scrim)});scrim.addEventListener('keydown',ev=>{if(ev.key==='Escape')dismissOverlay(scrim)});scrim.querySelector('button[data-action]')?.focus();
-  }
-  function askToDelete(photoId){
-    const library=window.SnapLibrary,photo=library?.get(photoId);
-    if(!photo||root.querySelector('[data-delete-confirmation]'))return;
-    const trigger=document.activeElement,fromEditor=state.view==='editor';
-    root.querySelector('.snap-menu-scrim')?.remove();
-    const scrim=document.createElement('div');
-    scrim.className='snap-modal-scrim';scrim.dataset.deleteConfirmation='';
-    scrim.innerHTML=`<section class="snap-modal" role="alertdialog" aria-modal="true" aria-labelledby="snap-delete-title"><h2 id="snap-delete-title">删除「${e(photo.name)}」？</h2><p>这张照片和它的编辑记录将从我的相册中移除。</p><div>${btn('cancel-delete','取消','','snap-secondary')}${btn('confirm-delete','删除照片','','snap-primary snap-delete-action')}</div></section>`;
-    const siblings=[...root.children].filter(node=>!node.inert);
-    siblings.forEach(node=>{node.inert=true;});
-    root.append(scrim);
-    const cancel=scrim.querySelector('[data-action="cancel-delete"]'),confirm=scrim.querySelector('[data-action="confirm-delete"]');
-    const close=()=>{
-      dismissOverlay(scrim,()=>{
-        siblings.forEach(node=>{node.inert=false;});
-        (trigger?.isConnected?trigger:root.querySelector('[data-action="photo-options"]'))?.focus({preventScroll:true});
-      });
-    };
-    cancel.focus({preventScroll:true});
-    cancel.onclick=close;
-    scrim.onclick=event=>{if(event.target===scrim&&!confirm.disabled)close();};
-    scrim.onkeydown=event=>{
-      if(event.key==='Escape'&&!confirm.disabled){event.preventDefault();close();}
-      if(event.key==='Tab'){event.preventDefault();(document.activeElement===cancel?confirm:cancel).focus();}
-    };
-    confirm.onclick=async()=>{
-      confirm.disabled=cancel.disabled=true;
-      await library.removePhoto(photoId);
-      close();
-      if(fromEditor&&state.view==='editor')navigate('album');
-      root.querySelector('[data-action="toggle-album-management"]')?.focus({preventScroll:true});
-      toast('照片已删除');
-    };
-  }
-  async function createBlob(){return window.SnapToolsEngine.toBlob(structuredClone(state));}
-  async function handle(action,context={}){
-    if(state.view==='editor'&&['tools','style'].includes(action)){chooseEditorPanel(action);return;}
-    if(action.startsWith('dock-preset:')){applyDockPreset(action.slice('dock-preset:'.length));return;}
-    if(action.startsWith('open:')){const id=action.split(':')[1];openEdit(id==='adjust'?'manual':id);return;}
-    if(action.startsWith('select-photo:')){const photos=allPhotos();const selected=context.photoId?photos.find(p=>(p.id||p.src)===context.photoId):photos[Number(action.split(':')[1])];if(!selected)return;await selectPhotoById(selected.id||selected.src);return;}
-    if(action.startsWith('param:')){state.manualParam=action.split(':')[1];const saved=editSnapshot;navigate('manual');editSnapshot=saved;return;}
-    if(action.startsWith('category:')){state.toolTab=action.slice(9);navigate('tools');return;}
-    if(action.startsWith('style:')){state.style=action.slice(6);const saved=editSnapshot;navigate('style');editSnapshot=saved;return;}
-    if(action.startsWith('preset:')){openEdit('style');state.style=action.slice(7);const saved=editSnapshot;navigate('style');editSnapshot=saved;return;}
-    if(action.startsWith('ratio:')){state.crop=action.slice(6);const saved=editSnapshot;navigate('crop');editSnapshot=saved;return;}
-    switch(action){
-      case 'export':{
-        if(root.querySelector('#editor-export-sheet'))window.SnapOutput.close(true);
-        else navigate('export');
-        break;
       }
-      case 'manage-tools':managerReturn=state.view==='editor'?'editor':'tools';navigate('manage-tools');break;
-      case 'cancel-manage-tools':navigate(managerReturn);break;
-      case 'sort':sortReturn=state.view==='tools'?'tools':'editor';navigate('sort');break;
-      case 'apply-edit': {
-        const toolName = state.view === 'tool' ? window.SnapToolsUI?.find(state.activeTool)?.name : '';
-        // Opening white balance creates neutral controls for the preview.
-        // An untouched tool must leave the photo and its redo branch intact.
-        if (state.view === 'tool' && state.activeTool === 'whiteBalance' &&
-            !editSnapshot?.fx?.whiteBalance && state.fx.whiteBalance?.temperature === 0 &&
-            state.fx.whiteBalance.tint === 0) {
-          delete state.fx.whiteBalance;
-          state.fxOrder = state.fxOrder.filter(id => id !== 'whiteBalance');
+      this.track.appendChild(frag);
+    }
+
+    setValue(v, emit = true) {
+      this.stopAnim();
+      this.value = this.clamp(v);
+      this.render();
+      if (emit) this.onChange(this.value, false);
+    }
+
+    animateTo(target, emit = true) {
+      this.stopAnim();
+      const clamped = this.clamp(target);
+      const stepFrame = () => {
+        const diff = clamped - this.value;
+        if (Math.abs(diff) < this.step * 0.03) {
+          this.value = clamped;
+          this.render();
+          if (emit) this.onChange(this.value, false);
+          this.rafId = 0;
+          return;
         }
-        const changed = editSnapshot && Object.keys(editSnapshot).some(key =>
-          !sameEditValue(editSnapshot[key],state[key]));
-        if (changed) {
-          state.history.push(editSnapshot);
-          state.redo = [];
-          state.saved = false;
-        }
-        navigate('editor');
-        toast(changed ? (toolName ? toolName + '已应用' : '调整已应用') : '设置未更改');
-        break;
+        this.value += diff * 0.24;
+        this.render();
+        if (emit) this.onChange(this.value, true);
+        this.rafId = requestAnimationFrame(stepFrame);
+      };
+      this.rafId = requestAnimationFrame(stepFrame);
+    }
+
+    stopAnim() {
+      if (this.rafId) {
+        cancelAnimationFrame(this.rafId);
+        this.rafId = 0;
       }
-      case 'cancel-edit':if(editSnapshot)applySnapshot(editSnapshot);navigate(returnView);break;
-      case 'reset-edit':if(editSnapshot)applySnapshot(editSnapshot);{const saved=editSnapshot;navigate(state.view);editSnapshot=saved;}toast('已还原本次调整');break;
-      case 'toggle-auto':state.autoApplied=!state.autoApplied;{const saved=editSnapshot;navigate('auto');editSnapshot=saved;}break;
-      case 'undo':if(state.history.length){state.redo.push(snapshot());applySnapshot(state.history.pop());navigate('editor');toast('已撤销上一步');}break;
-      case 'redo':if(state.redo.length){state.history.push(snapshot());applySnapshot(state.redo.pop());navigate('editor');toast('已重做');}break;
-      case 'warmth':state.manualParam='warmth';openEdit('manual');break;
-      case 'rotate':pushHistory();state.rotation=(state.rotation+90)%360;navigate(state.view==='editor'?'editor':'tools');toast('照片已顺时针旋转 90°');break;
-      case 'heal-undo':state.healPoints.pop();{const saved=editSnapshot;navigate('heal');editSnapshot=saved;}break;
-      case 'view-original':root.querySelector('.snap-menu-scrim')?.remove();showComparison(true);break;
-      case 'view-edited':showComparison(false);break;
-      case 'photo-options':showPhotoOptions();break;
-      case 'toggle-album-management':albumView.managing=!albumView.managing;navigate('album');root.querySelector('[data-action="toggle-album-management"]')?.focus({preventScroll:true});break;
-      case 'ask-delete-photo':askToDelete(context.photoId);break;
-      case 'dismiss-menu':root.querySelector('.snap-menu-scrim')?.remove();root.querySelector('[data-action="photo-options"]')?.focus();break;
-      case 'open-file':case 'import-pick':if(window.SnapLibrary)await openLibraryPicker({multiple:true});else root.querySelector('#snap-file')?.click();break;
-      case 'camera':if(window.SnapLibrary)navigate('camera');else root.querySelector('#snap-camera')?.click();break;
-      default:if(['editor','album','sort','tools','export','result','import','camera'].includes(action))navigate(action);else if(action==='style')openEdit('style');
+    }
+
+    render() {
+      const tx = -this.value * this.pxPerUnit;
+      this.track.style.transform = `translate3d(${tx.toFixed(2)}px, 0, 0)`;
+      if (this.readout) {
+        this.readout.textContent = this.format(this.value);
+      }
+      const isNonZero = Math.abs(this.value - this.defaultVal) > this.step * 0.15;
+      this.box.classList.toggle('nonzero', isNonZero);
+    }
+
+    bindEvents() {
+      this.box.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        this.stopAnim();
+        this.dragging = true;
+        this.pointerId = e.pointerId;
+        this.lastX = e.clientX;
+        this.lastT = performance.now();
+        this.velocity = 0;
+        this.box.classList.add('dragging');
+        try { this.box.setPointerCapture(e.pointerId); } catch (_) {}
+        this.onDragStart();
+
+        const now = performance.now();
+        if (now - this.lastTapTime < 280) {
+          this.dragging = false;
+          this.box.classList.remove('dragging');
+          this.animateTo(this.defaultVal, true);
+          this.onDragEnd();
+          this.lastTapTime = 0;
+          return;
+        }
+        this.lastTapTime = now;
+      });
+
+      this.box.addEventListener('pointermove', (e) => {
+        if (!this.dragging || e.pointerId !== this.pointerId) return;
+        const dx = e.clientX - this.lastX;
+        const now = performance.now();
+        const dt = Math.max(4, now - this.lastT);
+        const dir = this.getNaturalDir() ? -1 : 1;
+        let dv = (dx * dir) / this.pxPerUnit;
+
+        // Rubber band at boundaries
+        if ((this.value <= this.min && dv < 0) || (this.value >= this.max && dv > 0)) {
+          dv *= 0.22;
+        }
+
+        this.value = Math.max(this.min - this.step * 1.4, Math.min(this.max + this.step * 1.4, this.value + dv));
+        this.velocity = this.velocity * 0.65 + (dv / dt) * 0.35; // units/ms
+        this.lastX = e.clientX;
+        this.lastT = now;
+
+        this.render();
+        this.onChange(this.clamp(this.value), true);
+      });
+
+      const finishDrag = (e) => {
+        if (!this.dragging || (e.pointerId !== undefined && e.pointerId !== this.pointerId)) return;
+        this.dragging = false;
+        this.box.classList.remove('dragging');
+        try { this.box.releasePointerCapture(this.pointerId); } catch (_) {}
+        this.startInertia();
+      };
+
+      this.box.addEventListener('pointerup', finishDrag);
+      this.box.addEventListener('pointercancel', finishDrag);
+
+      // Trackpad horizontal/vertical wheel support
+      this.box.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        this.stopAnim();
+        const raw = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+        const dir = this.getNaturalDir() ? 1 : -1;
+        const dv = (raw * 0.45 * dir) / this.pxPerUnit;
+        this.value = this.clamp(this.value + dv);
+        this.render();
+        this.onChange(this.value, true);
+      }, { passive: false });
+    }
+
+    startInertia() {
+      let vel = this.velocity * 16; // per frame
+      const stepFrame = () => {
+        if (this.value < this.min || this.value > this.max) {
+          const edge = this.clamp(this.value);
+          this.value += (edge - this.value) * 0.32;
+          vel *= 0.5;
+          if (Math.abs(this.value - edge) < this.step * 0.04) {
+            this.value = edge;
+            this.render();
+            this.onChange(this.value, false);
+            this.onDragEnd();
+            this.rafId = 0;
+            return;
+          }
+        } else if (Math.abs(vel) > this.step * 0.04) {
+          this.value += vel;
+          vel *= 0.9;
+        } else {
+          // Soft snap to nearest step
+          const snapped = this.clamp(Math.round(this.value / this.step) * this.step);
+          this.value += (snapped - this.value) * 0.32;
+          if (Math.abs(this.value - snapped) < this.step * 0.03) {
+            this.value = snapped;
+            this.render();
+            this.onChange(this.value, false);
+            this.onDragEnd();
+            this.rafId = 0;
+            return;
+          }
+        }
+        this.render();
+        this.onChange(this.clamp(this.value), true);
+        this.rafId = requestAnimationFrame(stepFrame);
+      };
+      this.rafId = requestAnimationFrame(stepFrame);
     }
   }
-  function start(){root=document.getElementById('root');if(!root)throw new Error('Snapseed app requires #root');root.addEventListener('click',ev=>{const b=ev.target.closest('[data-action]');if(b&&!b.disabled){handle(b.dataset.action,{photoId:b.dataset.photoId})}});window.SnapseedApp={navigate,action:handle,getState:()=>structuredClone(state),persistCurrent:()=>window.SnapseedLibraryBridge.persistCurrent(),selectPhotoById:(id,view)=>window.SnapseedLibraryBridge.selectPhotoById(id,view)};navigate('album');window.SnapseedEntry.boot().catch(err=>{console.warn('无法打开指定入口',err);navigate('album');});}
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+
+  /* =========================================================================
+   * 3. APPLICATION STATE
+   * ========================================================================= */
+  const $ = (id) => document.getElementById(id);
+
+  function defaultEdits() {
+    return {
+      style: 'orig',
+      auto: false,
+      bright: 0,
+      contrast: 0,
+      hl: 0,
+      shadow: 0,
+      sat: 0,
+      localOn: false,
+      localX: 52,
+      localY: 46,
+      localVal: 0,
+      wb: 0,
+      crop: 'orig',
+      rotate: 0,
+      heals: [],
+      evOffset: 0,
+      camFilm: '',
+      focalZoom: 1,
+      flipped: false
+    };
+  }
+
+  function cloneEdits(e) {
+    return {
+      ...e,
+      heals: e.heals.map((h) => ({ ...h }))
+    };
+  }
+
+  function isEdited(e) {
+    return (
+      e.style !== 'orig' ||
+      e.auto ||
+      e.bright !== 0 ||
+      e.contrast !== 0 ||
+      e.hl !== 0 ||
+      e.shadow !== 0 ||
+      e.sat !== 0 ||
+      (e.localOn && e.localVal !== 0) ||
+      e.wb !== 0 ||
+      e.crop !== 'orig' ||
+      e.rotate !== 0 ||
+      e.heals.length > 0 ||
+      Math.abs(e.evOffset) > 0.05 ||
+      !!e.camFilm
+    );
+  }
+
+  const PHOTO_SRCS = [
+    './room.jpg',
+    './gallery.jpg',
+    './cat.jpg',
+    './art.jpg',
+    './house.jpg',
+    './ferry.jpg',
+    './cafe.jpg',
+    './lake.jpg',
+    './case.jpg'
+  ];
+
+  const state = {
+    lang: 'zh',
+    screen: 'screen-launch',
+    userEmail: 'demo@darkroom.app',
+    authMode: 'login', // login | register | forgot
+    passVisible: false,
+
+    photos: Array.from({ length: 9 }, (_, i) => ({
+      id: `p_${i}`,
+      nameIndex: i,
+      customShotNo: null,
+      src: PHOTO_SRCS[i],
+      edits: defaultEdits()
+    })),
+    activePhotoId: 'p_0',
+    recentPhotoId: 'p_0',
+
+    albumManage: false,
+    selectedIds: new Set(),
+
+    // Camera state
+    cam: {
+      sampleIdx: 0,
+      ev: 0,
+      flash: false,
+      focalIdx: 0,
+      focals: [24, 28, 35, 48],
+      film: 'TC1',
+      proOn: false,
+      proParam: 'iso',
+      isoIdx: 0,
+      isoList: ['Auto', '100', '200', '400', '800', '1600', '3200'],
+      ssIdx: 0,
+      ssList: ['Auto', '1/2000', '1/1000', '1/500', '1/250', '1/125', '1/60', '1/30', '1/15', '1/8', '1/4'],
+      focusIdx: 0,
+      focusList: ['Auto', '0.3m', '0.5m', '0.8m', '1.2m', '2.0m', '5.0m', '∞'],
+      grid: true,
+      level: false,
+      naturalWheel: true,
+      raw: true,
+      flipped: false,
+      shotsCount: 0,
+      lastCapturedId: null
+    },
+
+    // Editor state
+    editor: {
+      tab: 'tools', // styles | tools | export
+      subtool: null, // null | adjust | local | wb | crop | heal
+      adjParam: 'bright',
+      showAllTools: false,
+      comparing: false,
+      preSubSnapshot: null,
+      undoStack: [],
+      redoStack: [],
+      toolOrder: ['auto', 'adjust', 'local', 'wb', 'crop', 'heal'],
+      toolEnabled: { auto: true, adjust: true, local: true, wb: true, crop: true, heal: true }
+    },
+
+    // Export settings
+    exp: {
+      size: 'orig', // orig | 2048 | 1080 | custom
+      customPx: 2400,
+      fmt: 'JPG', // JPG | PNG | HEIC
+      qual: '95', // 100 | 95 | 85 | 70
+      running: false
+    },
+
+    guideStep: 0,
+    pickerMode: 'add' // add | replace
+  };
+
+  const t = () => I18N[state.lang];
+
+  function getPhotoById(id) {
+    return state.photos.find((p) => p.id === id) || state.photos[0];
+  }
+
+  function getPhotoTitle(p) {
+    if (p.customShotNo !== null) return t().camShotName(p.customShotNo);
+    return t().photoNames[p.nameIndex] || t().photoNames[0];
+  }
+
+  /* =========================================================================
+   * 4. PHOTO CSS FILTER PIPELINE (shared by Camera, Editor, Album, Export)
+   * ========================================================================= */
+  function buildEditsFilter(e) {
+    const parts = [];
+
+    // Camera film base if captured from camera
+    if (e.camFilm === 'TC1') {
+      parts.push('contrast(1.06)', 'saturate(1.12)', 'sepia(0.14)');
+    } else if (e.camFilm === '黑白') {
+      parts.push('grayscale(1)', 'contrast(1.24)');
+    }
+
+    // Style preset
+    const styleDef = I18N.zh.styles.find((s) => s.id === e.style);
+    if (styleDef && styleDef.filter) parts.push(styleDef.filter);
+
+    // Auto enhance
+    const autoB = e.auto ? 0.05 : 0;
+    const autoC = e.auto ? 0.1 : 0;
+    const autoS = e.auto ? 0.12 : 0;
+
+    // EV offset from camera capture
+    const evMult = Math.pow(2, (e.evOffset || 0) * 0.28);
+
+    // Brightness + Highlights + Shadows + WB
+    const bright = Math.max(0.28, Math.min(2.15, (1 + e.bright * 0.0065 + e.hl * 0.0022 + e.shadow * 0.0024 + autoB) * evMult));
+    const contrast = Math.max(0.4, Math.min(1.9, 1 + e.contrast * 0.0065 - e.shadow * 0.0022 + e.hl * 0.0018 + autoC));
+    const sat = Math.max(0, Math.min(2.2, 1 + e.sat * 0.0085 + autoS));
+
+    if (Math.abs(bright - 1) > 0.005) parts.push(`brightness(${bright.toFixed(3)})`);
+    if (Math.abs(contrast - 1) > 0.005) parts.push(`contrast(${contrast.toFixed(3)})`);
+    if (Math.abs(sat - 1) > 0.005) parts.push(`saturate(${sat.toFixed(3)})`);
+
+    // White Balance (-100 cool cyan .. +100 warm amber)
+    if (e.wb > 0) {
+      parts.push(`sepia(${(e.wb * 0.0038).toFixed(3)})`);
+      parts.push(`saturate(${(1 + e.wb * 0.0025).toFixed(3)})`);
+    } else if (e.wb < 0) {
+      parts.push(`hue-rotate(${(e.wb * 0.16).toFixed(1)}deg)`);
+      parts.push(`saturate(${(1 - e.wb * 0.0012).toFixed(3)})`);
+    }
+
+    return parts.join(' ');
+  }
+
+  function applyLocalOverlay(el, e, show = true) {
+    if (!show || !e.localOn || e.localVal === 0) {
+      el.style.opacity = '0';
+      return;
+    }
+    const v = e.localVal;
+    const isLight = v > 0;
+    const alpha = Math.min(0.68, Math.abs(v) / 85);
+    el.style.mixBlendMode = isLight ? 'screen' : 'multiply';
+    el.style.background = isLight
+      ? `radial-gradient(circle at ${e.localX}% ${e.localY}%, rgba(255,244,214,${alpha.toFixed(2)}) 0%, rgba(255,244,214,${(alpha * 0.35).toFixed(2)}) 34%, transparent 66%)`
+      : `radial-gradient(circle at ${e.localX}% ${e.localY}%, rgba(0,0,0,${alpha.toFixed(2)}) 0%, rgba(0,0,0,${(alpha * 0.35).toFixed(2)}) 34%, transparent 66%)`;
+    el.style.opacity = '1';
+  }
+
+  /* =========================================================================
+   * 5. NAVIGATION, OVERLAYS & TOAST
+   * ========================================================================= */
+  let toastTimer = 0;
+  function showToast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2100);
+  }
+
+  function closeOverlays() {
+    $('backdrop').classList.remove('open');
+    document.querySelectorAll('.sheet.open, .popover.open, .modal.open').forEach((el) => {
+      el.classList.remove('open');
+    });
+  }
+
+  function openOverlay(el) {
+    closeOverlays();
+    $('backdrop').classList.add('open');
+    el.classList.add('open');
+  }
+
+  function goScreen(id) {
+    closeOverlays();
+    state.screen = id;
+    document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('active', s.id === id));
+    if (id === 'screen-album') renderAlbum();
+    if (id === 'screen-camera') renderCamera();
+    if (id === 'screen-editor') renderEditorAll();
+    if (id === 'screen-exported') renderExported();
+  }
+
+  /* =========================================================================
+   * 6. I18N SYNC ACROSS ALL DOM NODES
+   * ========================================================================= */
+  function applyI18n() {
+    const dict = t();
+    document.documentElement.lang = state.lang === 'zh' ? 'zh-CN' : 'ko';
+
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      const key = el.getAttribute('data-i18n');
+      if (typeof dict[key] === 'string') {
+        el.textContent = dict[key];
+      }
+    });
+
+    $('welcomeLangText').textContent = dict.langFull;
+    $('moreLangVal').textContent = dict.langShort;
+    $('accLangVal').textContent = `${dict.langFull} ›`;
+    $('chkZh').style.display = state.lang === 'zh' ? '' : 'none';
+    $('chkKo').style.display = state.lang === 'ko' ? '' : 'none';
+    $('inputPass').placeholder = dict.passPlaceholder;
+    $('customSizeErr').textContent = dict.customSizeErr;
+    $('pickerTitle').textContent = state.pickerMode === 'camera' ? dict.camSampleTitle : dict.pickPhotoTitle;
+
+    syncAuthUI();
+    renderAlbum();
+    renderCamera();
+    renderEditorAll();
+    renderExportPills();
+    if (state.screen === 'screen-exported') renderExported();
+  }
+
+  /* =========================================================================
+   * 7. 01 LAUNCH -> 02 WELCOME -> 03 AUTH
+   * ========================================================================= */
+  let launchTimer = setTimeout(() => {
+    if (state.screen === 'screen-launch') goScreen('screen-welcome');
+  }, 860);
+
+  $('screen-launch').addEventListener('click', () => {
+    clearTimeout(launchTimer);
+    goScreen('screen-welcome');
+  });
+
+  $('btnWelcomeLang').addEventListener('click', () => openOverlay($('popLang')));
+
+  document.querySelectorAll('#popLang .pop-item').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.lang = btn.dataset.lang;
+      closeOverlays();
+      applyI18n();
+    });
+  });
+
+  $('btnGoLogin').addEventListener('click', () => {
+    state.authMode = 'login';
+    syncAuthUI();
+    goScreen('screen-auth');
+  });
+
+  $('btnGoRegister').addEventListener('click', () => {
+    state.authMode = 'register';
+    syncAuthUI();
+    goScreen('screen-auth');
+  });
+
+  $('btnAuthBack').addEventListener('click', () => {
+    if (state.authMode === 'forgot') {
+      state.authMode = 'login';
+      syncAuthUI();
+    } else {
+      goScreen('screen-welcome');
+    }
+  });
+
+  function syncAuthUI() {
+    const dict = t();
+    $('emailBox').classList.remove('error');
+    $('passBox').classList.remove('error');
+    if (state.authMode === 'login') {
+      $('authTitle').textContent = dict.authLoginTitle;
+      $('authSub').textContent = dict.authLoginSub;
+      $('passBox').style.display = '';
+      $('btnForgotLink').style.display = '';
+      $('btnSwitchAuthMode').textContent = dict.createAccount;
+      $('btnAuthSubmit').textContent = dict.login;
+      $('demoWrap').style.display = '';
+    } else if (state.authMode === 'register') {
+      $('authTitle').textContent = dict.authRegTitle;
+      $('authSub').textContent = dict.authRegSub;
+      $('passBox').style.display = '';
+      $('btnForgotLink').style.display = 'none';
+      $('btnSwitchAuthMode').textContent = dict.authHasAccount;
+      $('btnAuthSubmit').textContent = dict.authRegBtn;
+      $('demoWrap').style.display = '';
+    } else {
+      $('authTitle').textContent = dict.authForgotTitle;
+      $('authSub').textContent = dict.authForgotSub;
+      $('passBox').style.display = 'none';
+      $('btnForgotLink').style.display = 'none';
+      $('btnSwitchAuthMode').textContent = dict.authBackLogin;
+      $('btnAuthSubmit').textContent = dict.authForgotBtn;
+      $('demoWrap').style.display = 'none';
+    }
+  }
+
+  $('btnForgotLink').addEventListener('click', () => {
+    state.authMode = 'forgot';
+    syncAuthUI();
+  });
+
+  $('btnSwitchAuthMode').addEventListener('click', () => {
+    state.authMode = state.authMode === 'login' ? 'register' : 'login';
+    syncAuthUI();
+  });
+
+  $('inputEmail').addEventListener('input', () => {
+    $('btnClearEmail').style.display = $('inputEmail').value ? 'flex' : 'none';
+    $('emailBox').classList.remove('error');
+  });
+
+  $('inputPass').addEventListener('input', () => {
+    $('passBox').classList.remove('error');
+  });
+
+  $('btnClearEmail').addEventListener('click', () => {
+    $('inputEmail').value = '';
+    $('btnClearEmail').style.display = 'none';
+    $('inputEmail').focus();
+  });
+
+  $('btnToggleEye').addEventListener('click', () => {
+    state.passVisible = !state.passVisible;
+    $('inputPass').type = state.passVisible ? 'text' : 'password';
+    $('eyeIcon').innerHTML = state.passVisible
+      ? '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>'
+      : '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>';
+  });
+
+  let missingFieldTarget = 'inputEmail';
+  $('btnAuthSubmit').addEventListener('click', () => {
+    const email = $('inputEmail').value.trim();
+    const pass = $('inputPass').value.trim();
+    const dict = t();
+
+    if (state.authMode === 'forgot') {
+      if (!email || !email.includes('@')) {
+        $('emailBox').classList.add('error');
+        $('authErrDesc').textContent = dict.authErrEmail;
+        missingFieldTarget = 'inputEmail';
+        openOverlay($('modalAuthErr'));
+        return;
+      }
+      showToast(dict.authResetSent);
+      state.authMode = 'login';
+      syncAuthUI();
+      return;
+    }
+
+    if (!email && !pass) {
+      $('emailBox').classList.add('error');
+      $('passBox').classList.add('error');
+      $('authErrDesc').textContent = dict.authErrBoth;
+      missingFieldTarget = 'inputEmail';
+      openOverlay($('modalAuthErr'));
+      return;
+    }
+    if (!email || !email.includes('@')) {
+      $('emailBox').classList.add('error');
+      $('authErrDesc').textContent = dict.authErrEmail;
+      missingFieldTarget = 'inputEmail';
+      openOverlay($('modalAuthErr'));
+      return;
+    }
+    if (!pass) {
+      $('passBox').classList.add('error');
+      $('authErrDesc').textContent = dict.authErrPass;
+      missingFieldTarget = 'inputPass';
+      openOverlay($('modalAuthErr'));
+      return;
+    }
+
+    state.userEmail = email;
+    $('accEmailDisplay').textContent = email;
+    goScreen('screen-album');
+  });
+
+  $('btnAuthErrOk').addEventListener('click', () => {
+    closeOverlays();
+    setTimeout(() => $(missingFieldTarget).focus(), 60);
+  });
+
+  $('btnDemoLogin').addEventListener('click', () => {
+    state.userEmail = 'demo@darkroom.app';
+    $('accEmailDisplay').textContent = state.userEmail;
+    goScreen('screen-album');
+  });
+
+  /* =========================================================================
+   * 8. 04 ALBUM (Hero + 3-Col Grid + Manage Multi-Delete + Picker + Account)
+   * ========================================================================= */
+  function openPhotoInEditor(photoId) {
+    state.activePhotoId = photoId;
+    state.recentPhotoId = photoId;
+    state.editor.undoStack = [];
+    state.editor.redoStack = [];
+    state.editor.subtool = null;
+    state.editor.tab = 'tools';
+    goScreen('screen-editor');
+  }
+
+  function renderAlbum() {
+    const dict = t();
+    if (!state.photos.length) return;
+    if (!state.photos.some((p) => p.id === state.recentPhotoId)) {
+      state.recentPhotoId = state.photos[0].id;
+    }
+    const heroPhoto = getPhotoById(state.recentPhotoId);
+    const others = state.photos.filter((p) => p.id !== heroPhoto.id);
+
+    $('albumCountText').textContent = dict.countText(state.photos.length);
+    $('heroImg').src = heroPhoto.src;
+    $('heroImg').style.filter = buildEditsFilter(heroPhoto.edits);
+    const hz = heroPhoto.edits.focalZoom || 1;
+    $('heroImg').style.transform = (hz > 1.001 || heroPhoto.edits.flipped)
+      ? `scale(${(heroPhoto.edits.flipped ? -hz : hz).toFixed(3)}, ${hz.toFixed(3)})`
+      : '';
+    $('heroTitle').textContent = getPhotoTitle(heroPhoto);
+    $('otherPhotosHeading').textContent = dict.otherHeading(others.length);
+
+    $('btnAlbumManage').textContent = state.albumManage ? dict.done : dict.manage;
+    $('albumNormalDock').style.display = state.albumManage ? 'none' : 'flex';
+    $('albumManageDock').style.display = state.albumManage ? 'flex' : 'none';
+
+    const delCount = state.selectedIds.size;
+    $('btnManageDelete').disabled = delCount === 0;
+    $('btnManageDelete').textContent = `${dict.deleteSelected} (${delCount})`;
+
+    const grid = $('albumGrid');
+    grid.innerHTML = '';
+    others.forEach((p) => {
+      const tile = document.createElement('div');
+      const isSel = state.selectedIds.has(p.id);
+      tile.className = 'photo-tile' + (isSel ? ' selected' : '');
+
+      const img = document.createElement('img');
+      img.src = p.src;
+      img.alt = getPhotoTitle(p);
+      img.style.filter = buildEditsFilter(p.edits);
+      if ((p.edits.focalZoom && p.edits.focalZoom > 1.001) || p.edits.flipped) {
+        const z = p.edits.focalZoom || 1;
+        img.style.transform = `scale(${(p.edits.flipped ? -z : z).toFixed(3)}, ${z.toFixed(3)})`;
+      }
+      tile.appendChild(img);
+
+      if (state.albumManage) {
+        const chk = document.createElement('div');
+        chk.className = 'tile-check';
+        chk.textContent = isSel ? '✓' : '';
+        tile.appendChild(chk);
+      } else if (isEdited(p.edits)) {
+        const dot = document.createElement('div');
+        dot.className = 'tile-edited-dot';
+        tile.appendChild(dot);
+      }
+
+      tile.addEventListener('click', () => {
+        if (state.albumManage) {
+          if (state.selectedIds.has(p.id)) state.selectedIds.delete(p.id);
+          else state.selectedIds.add(p.id);
+          renderAlbum();
+        } else {
+          openPhotoInEditor(p.id);
+        }
+      });
+
+      grid.appendChild(tile);
+    });
+  }
+
+  $('albumHeroCard').addEventListener('click', () => {
+    if (state.albumManage) return;
+    openPhotoInEditor(state.recentPhotoId);
+  });
+
+  $('btnAlbumManage').addEventListener('click', () => {
+    state.albumManage = !state.albumManage;
+    state.selectedIds.clear();
+    renderAlbum();
+  });
+
+  $('btnManageCancel').addEventListener('click', () => {
+    state.albumManage = false;
+    state.selectedIds.clear();
+    renderAlbum();
+  });
+
+  $('btnManageDelete').addEventListener('click', () => {
+    if (!state.selectedIds.size) return;
+    state.photos = state.photos.filter((p) => !state.selectedIds.has(p.id));
+    state.selectedIds.clear();
+    state.albumManage = false;
+    renderAlbum();
+    showToast(t().deletedToast);
+  });
+
+  function openPhotoPicker(mode) {
+    state.pickerMode = mode;
+    $('pickerTitle').textContent = mode === 'camera' ? t().camSampleTitle : t().pickPhotoTitle;
+    const grid = $('pickerGrid');
+    grid.innerHTML = '';
+    for (let i = 0; i < 9; i++) {
+      const tile = document.createElement('div');
+      const isCamActive = mode === 'camera' && (state.cam.sampleIdx % 9) === i;
+      tile.className = 'photo-tile' + (isCamActive ? ' selected' : '');
+      const img = document.createElement('img');
+      img.src = PHOTO_SRCS[i];
+      img.alt = t().photoNames[i];
+      tile.appendChild(img);
+
+      tile.addEventListener('click', () => {
+        closeOverlays();
+        if (mode === 'camera') {
+          state.cam.sampleIdx = i;
+          renderCamera();
+          flashCamHud(t().photoNames[i]);
+          return;
+        }
+        const existing = state.photos.find((p) => p.nameIndex === i && p.customShotNo === null);
+        if (existing) {
+          openPhotoInEditor(existing.id);
+        } else {
+          const newId = `p_imp_${Date.now()}`;
+          state.photos.unshift({
+            id: newId,
+            nameIndex: i,
+            customShotNo: null,
+            src: PHOTO_SRCS[i],
+            edits: defaultEdits()
+          });
+          openPhotoInEditor(newId);
+        }
+      });
+      grid.appendChild(tile);
+    }
+    openOverlay($('sheetPicker'));
+  }
+
+  $('btnAddPhoto').addEventListener('click', () => openPhotoPicker('add'));
+  $('btnOpenCamera').addEventListener('click', () => goScreen('screen-camera'));
+
+  // Account & Settings Sheet
+  $('btnAccount').addEventListener('click', () => {
+    $('accEmailDisplay').textContent = state.userEmail;
+    openOverlay($('sheetAccount'));
+  });
+
+  $('accSwitchLang').addEventListener('click', () => {
+    state.lang = state.lang === 'zh' ? 'ko' : 'zh';
+    applyI18n();
+  });
+
+  $('accSignOut').addEventListener('click', () => {
+    closeOverlays();
+    showToast(t().signedOutToast);
+    goScreen('screen-welcome');
+  });
+
+  $('accDelete').addEventListener('click', () => {
+    closeOverlays();
+    state.photos = Array.from({ length: 9 }, (_, i) => ({
+      id: `p_${i}`,
+      nameIndex: i,
+      customShotNo: null,
+      src: PHOTO_SRCS[i],
+      edits: defaultEdits()
+    }));
+    state.activePhotoId = 'p_0';
+    state.recentPhotoId = 'p_0';
+    state.cam.shotsCount = 0;
+    state.cam.lastCapturedId = null;
+    showToast(t().deletedAccToast);
+    goScreen('screen-welcome');
+  });
+
+  // 3-Step Interactive Guide Modal
+  function openGuide() {
+    state.guideStep = 0;
+    renderGuideStep();
+    openOverlay($('modalGuide'));
+  }
+  function renderGuideStep() {
+    const steps = t().guideSteps;
+    const cur = steps[state.guideStep];
+    $('guideTitle').textContent = cur.t;
+    $('guideDesc').textContent = cur.d;
+    $('btnGuideNext').textContent = state.guideStep === steps.length - 1 ? t().gotIt : t().nextStep;
+  }
+  $('btnAlbumGuide').addEventListener('click', openGuide);
+  $('btnEdGuide').addEventListener('click', openGuide);
+  $('btnGuideNext').addEventListener('click', () => {
+    if (state.guideStep < t().guideSteps.length - 1) {
+      state.guideStep++;
+      renderGuideStep();
+    } else {
+      closeOverlays();
+    }
+  });
+
+  /* =========================================================================
+   * 9. 05 CAMERA (60fps EV Wheel + 60fps PRO Wheel + Real Shutter Capture!)
+   * ========================================================================= */
+  let camHudTimer = 0;
+  function flashCamHud(text) {
+    const hud = $('camHud');
+    hud.textContent = text;
+    hud.classList.add('show');
+    clearTimeout(camHudTimer);
+    camHudTimer = setTimeout(() => hud.classList.remove('show'), 950);
+  }
+
+  function renderCamera() {
+    const c = state.cam;
+    const samplePhoto = state.photos[c.sampleIdx % state.photos.length] || state.photos[0];
+    $('vfPhoto').src = samplePhoto.src;
+
+    // Live optical zoom + flip + photographic EV / Film / Focus blur curve
+    const zoom = c.focals[c.focalIdx] / 24;
+    const scaleX = c.flipped ? -zoom : zoom;
+    $('vfPhoto').style.transform = `scale(${scaleX.toFixed(3)}, ${zoom.toFixed(3)})`;
+
+    const evMult = Math.pow(2, c.ev * 0.3);
+    const isoBoost = c.isoIdx > 0 ? 1 + (c.isoIdx - 1) * 0.05 : 1;
+    const ssBoost = c.ssIdx > 0 ? 1 + (c.ssIdx - 5) * 0.04 : 1;
+    const totalB = Math.max(0.24, Math.min(2.3, evMult * isoBoost * ssBoost));
+    const evContrast = 1 + (c.ev > 0 ? -c.ev * 0.03 : -c.ev * 0.02);
+
+    const fParts = [];
+    if (c.film === 'TC1') fParts.push('contrast(1.06)', 'saturate(1.12)', 'sepia(0.14)');
+    else if (c.film === '黑白') fParts.push('grayscale(1)', 'contrast(1.24)');
+    fParts.push(`brightness(${totalB.toFixed(3)})`, `contrast(${evContrast.toFixed(3)})`);
+    if (c.focusIdx > 0) {
+      // Simulate shallow manual focus shift subtly
+      const blurPx = c.focusIdx === 1 ? 1.8 : (c.focusIdx === 7 ? 0.6 : 0.35);
+      fParts.push(`blur(${blurPx}px)`);
+    }
+    $('vfPhoto').style.filter = fParts.join(' ');
+
+    // Top & controls sync
+    $('proToggle').classList.toggle('on', c.proOn);
+    $('proToggle').setAttribute('aria-checked', String(c.proOn));
+    $('proBar').classList.toggle('show', c.proOn);
+    $('vfGrid').classList.toggle('hidden', !c.grid);
+    $('levelLine').classList.toggle('visible', c.level);
+    $('swGrid').classList.toggle('on', c.grid);
+    $('swLevel').classList.toggle('on', c.level);
+    $('swFlash').classList.toggle('on', c.flash);
+    $('swPro').classList.toggle('on', c.proOn);
+
+    $('btnFlash').classList.toggle('active', c.flash);
+    $('flashSlash').style.display = c.flash ? 'none' : '';
+    $('btnFocal').textContent = String(c.focals[c.focalIdx]);
+
+    const filmText = c.film === 'TC1' ? 'TC1' : (c.film === '黑白' ? t().filmBw : t().filmOrig);
+    $('camFilmLabel').textContent = filmText;
+    document.querySelectorAll('#sheetFilm .film-card').forEach((card) => {
+      card.classList.toggle('active', card.dataset.film === c.film);
+    });
+
+    $('proIsoVal').textContent = String(c.isoList[c.isoIdx]);
+    $('proSsVal').textContent = c.ssList[c.ssIdx];
+    $('proFocusVal').textContent = c.focusList[c.focusIdx];
+
+    // Thumb & shot count
+    const thumbPhoto = c.lastCapturedId ? getPhotoById(c.lastCapturedId) : state.photos[0];
+    if (thumbPhoto) {
+      $('camThumbImg').src = thumbPhoto.src;
+      $('camThumbImg').style.filter = buildEditsFilter(thumbPhoto.edits);
+      const tz = thumbPhoto.edits.focalZoom || 1;
+      $('camThumbImg').style.transform = `scale(${(thumbPhoto.edits.flipped ? -tz : tz).toFixed(3)}, ${tz.toFixed(3)})`;
+    }
+    $('shotBadge').textContent = String(c.shotsCount);
+    $('shotBadge').classList.toggle('show', c.shotsCount > 0);
+  }
+
+  // Unified bottom 60fps Rolling Wheel: Normal mode = EV (-3..+3 EV), PRO mode = active param (ISO / SS / Focus)
+  const evWheel = new RollingWheel({
+    box: $('evWheel'),
+    track: $('evTrack'),
+    readout: $('evReadout'),
+    min: -3,
+    max: 3,
+    step: 1 / 3,
+    majorStep: 1,
+    subDivisions: 1,
+    pxPerUnit: 63,
+    defaultVal: 0,
+    getNaturalDir: () => state.cam.naturalWheel,
+    format: (v) => {
+      const c = state.cam;
+      if (!c.proOn) {
+        const r = Math.abs(v) < 0.05 ? 0 : v;
+        return `${r > 0 ? '+' : ''}${r.toFixed(1)} EV`;
+      }
+      const idx = Math.round(v);
+      if (c.proParam === 'iso') return `ISO ${c.isoList[Math.max(0, Math.min(c.isoList.length - 1, idx))]}`;
+      if (c.proParam === 'ss') return `SS ${c.ssList[Math.max(0, Math.min(c.ssList.length - 1, idx))]}`;
+      return `F ${c.focusList[Math.max(0, Math.min(c.focusList.length - 1, idx))]}`;
+    },
+    labelFormat: (v) => (v === 0 ? '' : (v > 0 ? `+${v}` : String(v))),
+    onChange: (v, live) => {
+      const c = state.cam;
+      if (!c.proOn) {
+        c.ev = v;
+        renderCamera();
+        if (live) {
+          const r = Math.abs(v) < 0.05 ? 0 : v;
+          flashCamHud(`${r > 0 ? '+' : ''}${r.toFixed(1)} EV`);
+        }
+        return;
+      }
+      const idx = Math.round(v);
+      if (c.proParam === 'iso') {
+        c.isoIdx = Math.max(0, Math.min(c.isoList.length - 1, idx));
+        if (live) flashCamHud(`ISO ${c.isoList[c.isoIdx]}`);
+      } else if (c.proParam === 'ss') {
+        c.ssIdx = Math.max(0, Math.min(c.ssList.length - 1, idx));
+        if (live) flashCamHud(`SS ${c.ssList[c.ssIdx]}`);
+      } else {
+        c.focusIdx = Math.max(0, Math.min(c.focusList.length - 1, idx));
+        if (live) flashCamHud(`F ${c.focusList[c.focusIdx]}`);
+      }
+      renderCamera();
+    }
+  });
+
+  function syncCamWheel() {
+    const c = state.cam;
+    document.querySelectorAll('.pro-chip').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.pro === c.proParam);
+    });
+    if (!c.proOn) {
+      evWheel.reconfigure({
+        min: -3,
+        max: 3,
+        step: 1 / 3,
+        majorStep: 1,
+        subDivisions: 1,
+        pxPerUnit: 63,
+        defaultVal: 0,
+        showLabels: true,
+        value: c.ev
+      });
+      return;
+    }
+    if (c.proParam === 'iso') {
+      evWheel.reconfigure({
+        min: 0,
+        max: c.isoList.length - 1,
+        step: 1,
+        majorStep: 1,
+        subDivisions: 1,
+        pxPerUnit: 46,
+        defaultVal: 0,
+        showLabels: false,
+        value: c.isoIdx
+      });
+    } else if (c.proParam === 'ss') {
+      evWheel.reconfigure({
+        min: 0,
+        max: c.ssList.length - 1,
+        step: 1,
+        majorStep: 2,
+        subDivisions: 1,
+        pxPerUnit: 38,
+        defaultVal: 0,
+        showLabels: false,
+        value: c.ssIdx
+      });
+    } else {
+      evWheel.reconfigure({
+        min: 0,
+        max: c.focusList.length - 1,
+        step: 1,
+        majorStep: 2,
+        subDivisions: 1,
+        pxPerUnit: 42,
+        defaultVal: 0,
+        showLabels: false,
+        value: c.focusIdx
+      });
+    }
+  }
+
+  // Single tap: select param & bind bottom wheel; Double tap: reset ONLY this param to Auto!
+  const proChipTapTimes = { iso: 0, ss: 0, focus: 0 };
+  document.querySelectorAll('.pro-chip').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const param = btn.dataset.pro;
+      const now = performance.now();
+      const isDoubleTap = now - (proChipTapTimes[param] || 0) < 320;
+      proChipTapTimes[param] = isDoubleTap ? 0 : now;
+
+      state.cam.proParam = param;
+      if (isDoubleTap) {
+        if (param === 'iso') { state.cam.isoIdx = 0; flashCamHud('ISO Auto'); }
+        else if (param === 'ss') { state.cam.ssIdx = 0; flashCamHud('SS Auto'); }
+        else { state.cam.focusIdx = 0; flashCamHud('F Auto'); }
+        syncCamWheel();
+        evWheel.animateTo(0, false);
+        renderCamera();
+      } else {
+        syncCamWheel();
+      }
+    });
+  });
+
+  $('btnCamBack').addEventListener('click', () => goScreen('screen-album'));
+  $('proToggle').addEventListener('click', () => {
+    state.cam.proOn = !state.cam.proOn;
+    syncCamWheel();
+    renderCamera();
+  });
+
+  $('btnCamSample').addEventListener('click', () => openPhotoPicker('camera'));
+
+  $('btnFlash').addEventListener('click', () => {
+    state.cam.flash = !state.cam.flash;
+    renderCamera();
+    flashCamHud(state.cam.flash ? 'Flash ON' : 'Flash OFF');
+  });
+
+  $('btnFocal').addEventListener('click', () => {
+    state.cam.focalIdx = (state.cam.focalIdx + 1) % state.cam.focals.length;
+    renderCamera();
+    flashCamHud(`${state.cam.focals[state.cam.focalIdx]}mm`);
+  });
+
+  $('btnCamFlip').addEventListener('click', () => {
+    state.cam.flipped = !state.cam.flipped;
+    renderCamera();
+  });
+
+  $('btnCamFilm').addEventListener('click', () => openOverlay($('sheetFilm')));
+  document.querySelectorAll('#sheetFilm .film-card').forEach((card) => {
+    card.addEventListener('click', () => {
+      state.cam.film = card.dataset.film;
+      closeOverlays();
+      renderCamera();
+    });
+  });
+
+  $('btnCamSettings').addEventListener('click', () => openOverlay($('sheetCamSettings')));
+  $('setRowGrid').addEventListener('click', () => { state.cam.grid = !state.cam.grid; renderCamera(); });
+  $('setRowLevel').addEventListener('click', () => { state.cam.level = !state.cam.level; renderCamera(); });
+  $('setRowFlash').addEventListener('click', () => { state.cam.flash = !state.cam.flash; renderCamera(); });
+  $('setRowPro').addEventListener('click', () => {
+    state.cam.proOn = !state.cam.proOn;
+    syncCamWheel();
+    renderCamera();
+  });
+
+  // Tap-to-focus on viewfinder
+  let focusTimer = 0;
+  $('viewfinder').addEventListener('click', (e) => {
+    if (e.target.closest('#proBar')) return;
+    const rect = $('viewfinder').getBoundingClientRect();
+    const ring = $('focusRing');
+    ring.style.left = `${e.clientX - rect.left}px`;
+    ring.style.top = `${e.clientY - rect.top}px`;
+    ring.classList.remove('active');
+    void ring.offsetWidth;
+    ring.classList.add('active');
+    clearTimeout(focusTimer);
+    focusTimer = setTimeout(() => ring.classList.remove('active'), 820);
+  });
+
+  // Real Shutter: flash curtain + capture photo into Album!
+  $('btnShutter').addEventListener('click', () => {
+    const curtain = $('shutterCurtain');
+    curtain.classList.add('flash');
+    setTimeout(() => curtain.classList.remove('flash'), 120);
+
+    const c = state.cam;
+    const srcPhoto = state.photos[c.sampleIdx % state.photos.length] || state.photos[0];
+    c.shotsCount++;
+    const newId = `p_shot_${Date.now()}`;
+    const newEdits = defaultEdits();
+    newEdits.evOffset = c.ev + (c.flash ? 0.55 : 0);
+    newEdits.camFilm = c.film === '原相' ? '' : c.film;
+    newEdits.focalZoom = c.focals[c.focalIdx] / 24;
+    newEdits.flipped = c.flipped;
+
+    state.photos.unshift({
+      id: newId,
+      nameIndex: srcPhoto.nameIndex,
+      customShotNo: c.shotsCount,
+      src: srcPhoto.src,
+      edits: newEdits
+    });
+    c.lastCapturedId = newId;
+    state.recentPhotoId = newId;
+    renderCamera();
+    showToast(t().capturedToast);
+  });
+
+  $('btnCamThumb').addEventListener('click', () => {
+    if (state.cam.lastCapturedId) {
+      openPhotoInEditor(state.cam.lastCapturedId);
+    } else {
+      goScreen('screen-album');
+    }
+  });
+
+  /* =========================================================================
+   * 10. 06 EDITOR WORKBENCH + ALL 6 TOOLS + 60FPS WHEELS + EXPORT
+   * ========================================================================= */
+  const TOOL_META = {
+    auto: {
+      i18nKey: 'toolAuto',
+      svg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8L12 3z"/><path d="M5 19l1-2.5L8.5 15.5 6 14.5 5 12l-1 2.5-2.5 1 2.5 1L5 19z"/></svg>'
+    },
+    adjust: {
+      i18nKey: 'toolAdjust',
+      svg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12"/></svg>'
+    },
+    local: {
+      i18nKey: 'toolLocal',
+      svg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="3 2.5"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/></svg>'
+    },
+    wb: {
+      i18nKey: 'toolWb',
+      svg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v18"/><path d="M12 3a9 9 0 0 1 0 18"/><circle cx="12" cy="12" r="9"/></svg>'
+    },
+    crop: {
+      i18nKey: 'toolCrop',
+      svg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg>'
+    },
+    heal: {
+      i18nKey: 'toolHeal',
+      svg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="8" width="16" height="8" rx="4" transform="rotate(-45 12 12)"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>'
+    }
+  };
+
+  function getActivePhoto() {
+    return getPhotoById(state.activePhotoId);
+  }
+
+  function pushUndoSnapshot(snapshot) {
+    state.editor.undoStack.push(cloneEdits(snapshot));
+    if (state.editor.undoStack.length > 30) state.editor.undoStack.shift();
+    state.editor.redoStack = [];
+    syncUndoRedoBtns();
+  }
+
+  function syncUndoRedoBtns() {
+    $('btnUndo').disabled = state.editor.undoStack.length === 0;
+    $('btnRedo').disabled = state.editor.redoStack.length === 0;
+  }
+
+  function renderEditorPhoto() {
+    const p = getActivePhoto();
+    const e = p.edits;
+    const img = $('edImg');
+    img.src = p.src;
+
+    const vp = $('photoViewport');
+    vp.classList.remove('crop-1-1', 'crop-4-3');
+    if (!state.editor.comparing) {
+      if (e.crop === '1-1') vp.classList.add('crop-1-1');
+      else if (e.crop === '4-3') vp.classList.add('crop-4-3');
+    }
+
+    if (state.editor.comparing) {
+      img.style.filter = '';
+      img.style.transform = '';
+      applyLocalOverlay($('localOverlay'), e, false);
+    } else {
+      img.style.filter = buildEditsFilter(e);
+      const baseScale = (e.rotate % 180 !== 0 ? 1.48 : 1) * (e.focalZoom || 1);
+      const sx = e.flipped ? -baseScale : baseScale;
+      img.style.transform = (e.rotate || baseScale > 1.001 || e.flipped)
+        ? `rotate(${e.rotate}deg) scale(${sx.toFixed(3)}, ${baseScale.toFixed(3)})`
+        : '';
+      applyLocalOverlay($('localOverlay'), e, true);
+    }
+
+    // Local draggable handle
+    const handle = $('localHandle');
+    handle.classList.toggle('show', state.editor.subtool === 'local' && !state.editor.comparing);
+    handle.style.left = `${e.localX}%`;
+    handle.style.top = `${e.localY}%`;
+
+    // Heal spots
+    const healLayer = $('healLayer');
+    healLayer.innerHTML = '';
+    if (!state.editor.comparing && state.editor.subtool === 'heal') {
+      e.heals.forEach((h) => {
+        const dot = document.createElement('div');
+        dot.className = 'heal-dot';
+        dot.style.left = `${h.x}%`;
+        dot.style.top = `${h.y}%`;
+        healLayer.appendChild(dot);
+      });
+    }
+
+    // Meta status chip
+    const ratioLabel = e.crop === 'orig' ? '3:2' : e.crop.replace('-', ':');
+    const edited = isEdited(e);
+    const chip = $('edStatusChip');
+    chip.textContent = `${ratioLabel} · ${edited ? t().edited : t().unedited}`;
+    chip.classList.toggle('edited', edited);
+  }
+
+  function renderStylesRow() {
+    const p = getActivePhoto();
+    const row = $('stylesRow');
+    row.innerHTML = '';
+    const dict = t();
+    dict.styles.forEach((s) => {
+      const btn = document.createElement('button');
+      const active = p.edits.style === s.id;
+      btn.className = 'style-tile' + (active ? ' active' : '');
+      btn.innerHTML = `<div class="style-thumb"><img src="${p.src}" style="filter:${s.filter}" alt="" /></div><span>${s.name}</span>`;
+      btn.addEventListener('click', () => {
+        if (p.edits.style === s.id) return;
+        pushUndoSnapshot(p.edits);
+        p.edits.style = s.id;
+        renderEditorAll();
+      });
+      row.appendChild(btn);
+    });
+    const curStyle = dict.styles.find((s) => s.id === p.edits.style) || dict.styles[0];
+    $('styleActiveName').textContent = dict.styleActiveLabel(curStyle.name, curStyle.id === 'orig');
+  }
+
+  function renderToolsGrid() {
+    const p = getActivePhoto();
+    const e = p.edits;
+    const dict = t();
+    const grid = $('toolsGrid');
+    grid.innerHTML = '';
+
+    const enabledList = state.editor.toolOrder.filter((id) => state.editor.toolEnabled[id]);
+    const list = state.editor.showAllTools ? state.editor.toolOrder : enabledList.slice(0, 5);
+    grid.style.gridTemplateColumns = list.length <= 5 ? `repeat(${Math.max(1, list.length)}, 1fr)` : 'repeat(3, 1fr)';
+
+    $('toolsHeading').textContent = state.editor.showAllTools ? dict.allTools : dict.favTools;
+    $('btnToggleAllTools').textContent = state.editor.showAllTools ? dict.collapseTools : dict.allTools;
+
+    list.forEach((id) => {
+      const meta = TOOL_META[id];
+      const btn = document.createElement('button');
+      const active =
+        (id === 'auto' && e.auto) ||
+        (id === 'adjust' && (e.bright || e.contrast || e.hl || e.shadow || e.sat)) ||
+        (id === 'local' && e.localOn && e.localVal !== 0) ||
+        (id === 'wb' && e.wb !== 0) ||
+        (id === 'crop' && (e.crop !== 'orig' || e.rotate !== 0)) ||
+        (id === 'heal' && e.heals.length > 0);
+
+      btn.className = 'tool-item' + (active ? ' active' : '');
+      btn.innerHTML = `<div class="tool-icon">${meta.svg}</div><span>${dict[meta.i18nKey]}</span>`;
+      btn.addEventListener('click', () => handleToolClick(id));
+      grid.appendChild(btn);
+    });
+  }
+
+  function handleToolClick(id) {
+    const p = getActivePhoto();
+    if (id === 'auto') {
+      pushUndoSnapshot(p.edits);
+      p.edits.auto = !p.edits.auto;
+      renderEditorAll();
+      showToast(p.edits.auto ? t().autoOnToast : t().autoOffToast);
+      return;
+    }
+    openSubtool(id);
+  }
+
+  function openSubtool(sub) {
+    const p = getActivePhoto();
+    state.editor.preSubSnapshot = cloneEdits(p.edits);
+    state.editor.subtool = sub;
+    if (sub === 'local' && !p.edits.localOn) {
+      p.edits.localOn = true;
+      if (p.edits.localVal === 0) p.edits.localVal = 30;
+    }
+    syncDockVisibility();
+    if (sub === 'adjust') syncAdjustUI();
+    if (sub === 'local') {
+      localWheel.setValue(p.edits.localVal, false);
+      $('localVal').textContent = (p.edits.localVal > 0 ? '+' : '') + Math.round(p.edits.localVal);
+    }
+    if (sub === 'wb') {
+      wbWheel.setValue(p.edits.wb, false);
+      $('wbVal').textContent = (p.edits.wb > 0 ? '+' : '') + Math.round(p.edits.wb);
+    }
+    if (sub === 'crop') syncCropUI();
+    if (sub === 'heal') syncHealUI();
+    renderEditorPhoto();
+  }
+
+  function closeSubtool(commit) {
+    const p = getActivePhoto();
+    if (commit) {
+      if (state.editor.preSubSnapshot) {
+        pushUndoSnapshot(state.editor.preSubSnapshot);
+      }
+    } else if (state.editor.preSubSnapshot) {
+      p.edits = cloneEdits(state.editor.preSubSnapshot);
+    }
+    state.editor.preSubSnapshot = null;
+    state.editor.subtool = null;
+    syncDockVisibility();
+    renderEditorAll();
+  }
+
+  function syncDockVisibility() {
+    const inSub = !!state.editor.subtool;
+    $('dockTabs').style.display = inSub ? 'none' : 'grid';
+    document.querySelectorAll('.dock-pane').forEach((pane) => {
+      pane.classList.toggle('active', !inSub && pane.id === `pane-${state.editor.tab}`);
+    });
+    document.querySelectorAll('.subtool-pane').forEach((pane) => {
+      pane.classList.toggle('active', inSub && pane.id === `sub-${state.editor.subtool}`);
+    });
+    document.querySelectorAll('.dock-tab').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.tab === state.editor.tab);
+    });
+  }
+
+  function renderEditorAll() {
+    const p = getActivePhoto();
+    $('edTitle').textContent = getPhotoTitle(p);
+    syncUndoRedoBtns();
+    syncDockVisibility();
+    renderEditorPhoto();
+    renderStylesRow();
+    renderToolsGrid();
+    renderExportPills();
+  }
+
+  // Editor Top Bar Controls
+  $('btnEdBack').addEventListener('click', () => {
+    if (state.editor.subtool) {
+      closeSubtool(false);
+    } else {
+      goScreen('screen-album');
+    }
+  });
+
+  $('btnUndo').addEventListener('click', () => {
+    if (!state.editor.undoStack.length) return;
+    const p = getActivePhoto();
+    state.editor.redoStack.push(cloneEdits(p.edits));
+    p.edits = state.editor.undoStack.pop();
+    renderEditorAll();
+  });
+
+  $('btnRedo').addEventListener('click', () => {
+    if (!state.editor.redoStack.length) return;
+    const p = getActivePhoto();
+    state.editor.undoStack.push(cloneEdits(p.edits));
+    p.edits = state.editor.redoStack.pop();
+    renderEditorAll();
+  });
+
+  $('btnEdMore').addEventListener('click', () => openOverlay($('popEdMore')));
+  $('moreCustom').addEventListener('click', () => { closeOverlays(); openCustomToolsSheet(); });
+  $('moreLang').addEventListener('click', () => {
+    state.lang = state.lang === 'zh' ? 'ko' : 'zh';
+    closeOverlays();
+    applyI18n();
+  });
+  $('moreReplace').addEventListener('click', () => { closeOverlays(); openPhotoPicker('replace'); });
+  $('moreDelete').addEventListener('click', () => {
+    if (state.photos.length <= 1) {
+      closeOverlays();
+      showToast(t().lastPhotoToast);
+      return;
+    }
+    openOverlay($('modalDeletePhoto'));
+  });
+
+  $('btnConfirmDelPhoto').addEventListener('click', () => {
+    closeOverlays();
+    if (state.photos.length <= 1) return;
+    state.photos = state.photos.filter((p) => p.id !== state.activePhotoId);
+    state.activePhotoId = state.photos[0].id;
+    state.recentPhotoId = state.photos[0].id;
+    showToast(t().deletedToast);
+    goScreen('screen-album');
+  });
+
+  // Dock 3-Tab Switcher
+  document.querySelectorAll('.dock-tab').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.editor.tab = btn.dataset.tab;
+      syncDockVisibility();
+    });
+  });
+
+  $('dockHandle').addEventListener('click', () => {
+    if (state.editor.subtool) closeSubtool(false);
+  });
+
+  $('btnToggleAllTools').addEventListener('click', () => {
+    state.editor.showAllTools = !state.editor.showAllTools;
+    renderToolsGrid();
+  });
+
+  $('btnCustomTools').addEventListener('click', () => openCustomToolsSheet());
+
+  // Customize Favorite Tools Sheet
+  function openCustomToolsSheet() {
+    renderCustomToolsList();
+    openOverlay($('sheetCustomTools'));
+  }
+
+  function renderCustomToolsList() {
+    const dict = t();
+    const listEl = $('customToolsList');
+    listEl.innerHTML = '';
+    state.editor.toolOrder.forEach((id, idx) => {
+      const row = document.createElement('div');
+      row.className = 'setting-row';
+      row.style.cursor = 'default';
+
+      const nameSpan = document.createElement('span');
+      nameSpan.textContent = dict[TOOL_META[id].i18nKey];
+
+      const controls = document.createElement('div');
+      controls.className = 'reorder-btns';
+
+      const upBtn = document.createElement('button');
+      upBtn.className = 'mini-btn';
+      upBtn.textContent = '↑';
+      upBtn.disabled = idx === 0;
+      upBtn.addEventListener('click', () => {
+        if (idx === 0) return;
+        [state.editor.toolOrder[idx - 1], state.editor.toolOrder[idx]] = [state.editor.toolOrder[idx], state.editor.toolOrder[idx - 1]];
+        renderCustomToolsList();
+      });
+
+      const downBtn = document.createElement('button');
+      downBtn.className = 'mini-btn';
+      downBtn.textContent = '↓';
+      downBtn.disabled = idx === state.editor.toolOrder.length - 1;
+      downBtn.addEventListener('click', () => {
+        if (idx >= state.editor.toolOrder.length - 1) return;
+        [state.editor.toolOrder[idx + 1], state.editor.toolOrder[idx]] = [state.editor.toolOrder[idx], state.editor.toolOrder[idx + 1]];
+        renderCustomToolsList();
+      });
+
+      const sw = document.createElement('div');
+      sw.className = 'switch' + (state.editor.toolEnabled[id] ? ' on' : '');
+      sw.style.cursor = 'pointer';
+      sw.innerHTML = '<div class="switch-dot"></div>';
+      sw.addEventListener('click', () => {
+        const enabledCount = Object.values(state.editor.toolEnabled).filter(Boolean).length;
+        if (state.editor.toolEnabled[id] && enabledCount <= 1) return;
+        state.editor.toolEnabled[id] = !state.editor.toolEnabled[id];
+        renderCustomToolsList();
+      });
+
+      controls.append(upBtn, downBtn, sw);
+      row.append(nameSpan, controls);
+      listEl.appendChild(row);
+    });
+  }
+
+  $('btnSaveCustomTools').addEventListener('click', () => {
+    closeOverlays();
+    renderToolsGrid();
+    showToast(t().savedToolsToast);
+  });
+
+  // Press & Hold Compare Original (Button + Photo Stage + Swipe Left/Right to switch photo!)
+  function setComparing(on) {
+    if (state.editor.comparing === on) return;
+    state.editor.comparing = on;
+    $('origBadge').classList.toggle('show', on);
+    renderEditorPhoto();
+  }
+
+  const cmpBtn = $('btnCompareOrig');
+  cmpBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); setComparing(true); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => cmpBtn.addEventListener(ev, () => setComparing(false)));
+
+  let stageStartX = 0;
+  let stageDown = false;
+  let holdTimer = 0;
+  $('editorStage').addEventListener('pointerdown', (e) => {
+    if (e.target.closest('#localHandle')) return;
+    if (state.editor.subtool === 'heal') {
+      const rect = $('photoViewport').getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * 100;
+      const y = ((e.clientY - rect.top) / rect.height) * 100;
+      if (x >= 0 && x <= 100 && y >= 0 && y <= 100) {
+        getActivePhoto().edits.heals.push({ x: +x.toFixed(1), y: +y.toFixed(1) });
+        syncHealUI();
+        renderEditorPhoto();
+      }
+      return;
+    }
+    if (state.editor.subtool === 'local') return;
+    stageDown = true;
+    stageStartX = e.clientX;
+    clearTimeout(holdTimer);
+    holdTimer = setTimeout(() => {
+      if (stageDown) setComparing(true);
+    }, 150);
+  });
+
+  $('editorStage').addEventListener('pointermove', (e) => {
+    if (!stageDown) return;
+    if (Math.abs(e.clientX - stageStartX) > 16) {
+      clearTimeout(holdTimer);
+      setComparing(false);
+    }
+  });
+
+  const endStagePointer = (e) => {
+    if (!stageDown) return;
+    stageDown = false;
+    clearTimeout(holdTimer);
+    const wasComparing = state.editor.comparing;
+    setComparing(false);
+    if (!wasComparing && !state.editor.subtool && e && typeof e.clientX === 'number') {
+      const dx = e.clientX - stageStartX;
+      if (Math.abs(dx) > 56 && state.photos.length > 1) {
+        const curIdx = state.photos.findIndex((p) => p.id === state.activePhotoId);
+        const nextIdx = dx < 0
+          ? (curIdx + 1) % state.photos.length
+          : (curIdx - 1 + state.photos.length) % state.photos.length;
+        state.activePhotoId = state.photos[nextIdx].id;
+        state.recentPhotoId = state.activePhotoId;
+        state.editor.undoStack = [];
+        state.editor.redoStack = [];
+        renderEditorAll();
+      }
+    }
+  };
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => $('editorStage').addEventListener(ev, endStagePointer));
+
+  // Sub-tool Cancel / Apply wiring
+  $('btnSubCancel').addEventListener('click', () => closeSubtool(false));
+  $('btnSubApply').addEventListener('click', () => closeSubtool(true));
+  document.querySelectorAll('[data-sub-cancel]').forEach((btn) => btn.addEventListener('click', () => closeSubtool(false)));
+  document.querySelectorAll('[data-sub-apply]').forEach((btn) => btn.addEventListener('click', () => closeSubtool(true)));
+
+  // SUB-TOOL 1: BASIC ADJUST (5 switchable params + 60fps wheel!)
+  const adjWheel = new RollingWheel({
+    box: $('adjWheel'),
+    track: $('adjTrack'),
+    readout: $('adjReadout'),
+    min: -100,
+    max: 100,
+    step: 5,
+    majorStep: 25,
+    subDivisions: 1,
+    pxPerUnit: 2.2,
+    defaultVal: 0,
+    getNaturalDir: () => state.cam.naturalWheel,
+    format: (v) => {
+      const n = Math.round(v);
+      return n > 0 ? `+${n}` : String(n);
+    },
+    labelFormat: (v) => (v === 0 ? '' : (v > 0 ? `+${v}` : String(v))),
+    onChange: (v) => {
+      const n = Math.round(v);
+      const p = getActivePhoto();
+      p.edits[state.editor.adjParam] = n;
+      $('adjCurVal').textContent = n > 0 ? `+${n}` : String(n);
+      renderEditorPhoto();
+    }
+  });
+
+  function syncAdjustUI() {
+    const dict = t();
+    const p = getActivePhoto();
+    const tabsEl = $('adjParamTabs');
+    tabsEl.innerHTML = '';
+    dict.adjParams.forEach((param) => {
+      const btn = document.createElement('button');
+      btn.className = 'param-tab' + (state.editor.adjParam === param.id ? ' active' : '');
+      btn.textContent = param.name;
+      btn.addEventListener('click', () => {
+        state.editor.adjParam = param.id;
+        syncAdjustUI();
+      });
+      tabsEl.appendChild(btn);
+    });
+    const cur = dict.adjParams.find((x) => x.id === state.editor.adjParam) || dict.adjParams[0];
+    const val = p.edits[cur.id] || 0;
+    $('adjCurName').textContent = cur.name;
+    $('adjCurDesc').textContent = cur.desc;
+    $('adjCurVal').textContent = val > 0 ? `+${val}` : String(val);
+    adjWheel.setValue(val, false);
+  }
+
+  $('btnAdjReset').addEventListener('click', () => {
+    const p = getActivePhoto();
+    p.edits[state.editor.adjParam] = 0;
+    $('adjCurVal').textContent = '0';
+    adjWheel.animateTo(0, true);
+  });
+
+  // SUB-TOOL 2: LOCAL ADJUST (draggable spotlight + 60fps wheel!)
+  const localWheel = new RollingWheel({
+    box: $('localWheel'),
+    track: $('localTrack'),
+    readout: $('localReadout'),
+    min: -50,
+    max: 60,
+    step: 5,
+    majorStep: 20,
+    pxPerUnit: 3.1,
+    defaultVal: 0,
+    getNaturalDir: () => state.cam.naturalWheel,
+    format: (v) => {
+      const n = Math.round(v);
+      return n > 0 ? `+${n}` : String(n);
+    },
+    labelFormat: (v) => (v === 0 ? '' : (v > 0 ? `+${v}` : String(v))),
+    onChange: (v) => {
+      const n = Math.round(v);
+      const p = getActivePhoto();
+      p.edits.localOn = true;
+      p.edits.localVal = n;
+      $('localVal').textContent = n > 0 ? `+${n}` : String(n);
+      renderEditorPhoto();
+    }
+  });
+
+  let dragLocal = false;
+  $('localHandle').addEventListener('pointerdown', (e) => {
+    e.stopPropagation();
+    e.preventDefault();
+    dragLocal = true;
+    try { $('localHandle').setPointerCapture(e.pointerId); } catch (_) {}
+  });
+  $('localHandle').addEventListener('pointermove', (e) => {
+    if (!dragLocal) return;
+    const rect = $('photoViewport').getBoundingClientRect();
+    const x = Math.max(8, Math.min(92, ((e.clientX - rect.left) / rect.width) * 100));
+    const y = Math.max(8, Math.min(92, ((e.clientY - rect.top) / rect.height) * 100));
+    const p = getActivePhoto();
+    p.edits.localX = +x.toFixed(1);
+    p.edits.localY = +y.toFixed(1);
+    renderEditorPhoto();
+  });
+  ['pointerup', 'pointercancel'].forEach((ev) => {
+    $('localHandle').addEventListener(ev, () => { dragLocal = false; });
+  });
+
+  // SUB-TOOL 3: WHITE BALANCE (60fps wheel!)
+  const wbWheel = new RollingWheel({
+    box: $('wbWheel'),
+    track: $('wbTrack'),
+    readout: $('wbReadout'),
+    min: -100,
+    max: 100,
+    step: 5,
+    majorStep: 25,
+    pxPerUnit: 2.2,
+    defaultVal: 0,
+    getNaturalDir: () => state.cam.naturalWheel,
+    format: (v) => {
+      const n = Math.round(v);
+      return n > 0 ? `+${n}` : String(n);
+    },
+    labelFormat: (v) => (v === 0 ? '' : (v > 0 ? `+${v}` : String(v))),
+    onChange: (v) => {
+      const n = Math.round(v);
+      getActivePhoto().edits.wb = n;
+      $('wbVal').textContent = n > 0 ? `+${n}` : String(n);
+      renderEditorPhoto();
+    }
+  });
+
+  // SUB-TOOL 4: CROP & ROTATE
+  function syncCropUI() {
+    const e = getActivePhoto().edits;
+    const rLabel = e.crop === 'orig' ? '3:2' : e.crop.replace('-', ':');
+    $('cropHint').textContent = `${t().sizeOrig} ${rLabel} · ${e.rotate}°`;
+    document.querySelectorAll('#sub-crop [data-ratio]').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.ratio === e.crop);
+    });
+  }
+
+  document.querySelectorAll('#sub-crop [data-ratio]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      getActivePhoto().edits.crop = btn.dataset.ratio;
+      syncCropUI();
+      renderEditorPhoto();
+    });
+  });
+
+  $('btnRotate90').addEventListener('click', () => {
+    const e = getActivePhoto().edits;
+    e.rotate = (e.rotate + 90) % 360;
+    syncCropUI();
+    renderEditorPhoto();
+  });
+
+  $('btnCropReset').addEventListener('click', () => {
+    const e = getActivePhoto().edits;
+    e.crop = 'orig';
+    e.rotate = 0;
+    syncCropUI();
+    renderEditorPhoto();
+  });
+
+  // SUB-TOOL 5: HEAL
+  function syncHealUI() {
+    const count = getActivePhoto().edits.heals.length;
+    $('healCount').textContent = `${count} ${t().healUnit}`;
+  }
+
+  /* =========================================================================
+   * 11. EXPORT SETTINGS DROPDOWNS + CUSTOM PIXEL VALIDATION + EXPORT COMPLETE
+   * ========================================================================= */
+  function getExportSizeLabel() {
+    const d = t();
+    if (state.exp.size === 'orig') return d.sizeOrig;
+    if (state.exp.size === '2048') return d.size2048;
+    if (state.exp.size === '1080') return d.size1080;
+    return `${state.exp.customPx} px`;
+  }
+
+  function getExportQualLabel() {
+    const d = t();
+    if (state.exp.qual === '100') return d.qual100;
+    if (state.exp.qual === '95') return d.qual95;
+    if (state.exp.qual === '85') return d.qual85;
+    return d.qual70;
+  }
+
+  function renderExportPills() {
+    $('valExpSize').textContent = getExportSizeLabel();
+    $('valExpFmt').textContent = state.exp.fmt;
+    $('valExpQual').textContent = getExportQualLabel();
+    // Hide JPG quality pill for lossless PNG / HEIC, keeping value preserved when switching back!
+    $('btnExpQual').classList.toggle('hidden', state.exp.fmt !== 'JPG');
+  }
+
+  function buildPopoverItems(popEl, items, currentVal, onSelect) {
+    popEl.innerHTML = '';
+    items.forEach((item) => {
+      const btn = document.createElement('button');
+      btn.className = 'pop-item';
+      btn.innerHTML = `<span>${item.label}</span><span>${item.val === currentVal ? '✓' : ''}</span>`;
+      btn.addEventListener('click', () => {
+        closeOverlays();
+        onSelect(item.val);
+      });
+      popEl.appendChild(btn);
+    });
+    openOverlay(popEl);
+  }
+
+  $('btnExpSize').addEventListener('click', () => {
+    const d = t();
+    buildPopoverItems(
+      $('popExpSize'),
+      [
+        { val: 'orig', label: d.sizeOrig },
+        { val: '2048', label: d.size2048 },
+        { val: '1080', label: d.size1080 },
+        { val: 'custom', label: d.sizeCustom }
+      ],
+      state.exp.size,
+      (val) => {
+        if (val === 'custom') {
+          $('inputCustomSize').value = String(state.exp.customPx);
+          $('customSizeErr').style.display = 'none';
+          $('customSizeBox').classList.remove('error');
+          openOverlay($('modalCustomSize'));
+          setTimeout(() => $('inputCustomSize').focus(), 80);
+        } else {
+          state.exp.size = val;
+          renderExportPills();
+        }
+      }
+    );
+  });
+
+  $('btnSaveCustomSize').addEventListener('click', () => {
+    const raw = parseInt($('inputCustomSize').value, 10);
+    if (isNaN(raw) || raw < 320 || raw > 8192) {
+      $('customSizeErr').style.display = 'block';
+      $('customSizeBox').classList.add('error');
+      return;
+    }
+    state.exp.customPx = raw;
+    state.exp.size = 'custom';
+    closeOverlays();
+    renderExportPills();
+  });
+
+  $('btnExpFmt').addEventListener('click', () => {
+    buildPopoverItems(
+      $('popExpFmt'),
+      [
+        { val: 'JPG', label: 'JPG' },
+        { val: 'PNG', label: 'PNG' },
+        { val: 'HEIC', label: 'HEIC' }
+      ],
+      state.exp.fmt,
+      (val) => {
+        state.exp.fmt = val;
+        renderExportPills();
+      }
+    );
+  });
+
+  $('btnExpQual').addEventListener('click', () => {
+    const d = t();
+    buildPopoverItems(
+      $('popExpQual'),
+      [
+        { val: '100', label: d.qual100 },
+        { val: '95', label: d.qual95 },
+        { val: '85', label: d.qual85 },
+        { val: '70', label: d.qual70 }
+      ],
+      state.exp.qual,
+      (val) => {
+        state.exp.qual = val;
+        renderExportPills();
+      }
+    );
+  });
+
+  // In-button Export Progress (0% -> 100% -> ✓ 已保存 -> Screen 08)
+  $('btnDoExport').addEventListener('click', () => {
+    if (state.exp.running) return;
+    state.exp.running = true;
+    const btn = $('btnDoExport');
+    const fill = $('expProgFill');
+    const lbl = $('expProgLabel');
+    const d = t();
+
+    btn.classList.add('running');
+    btn.classList.remove('done');
+    let pct = 0;
+    const timer = setInterval(() => {
+      pct = Math.min(100, pct + 18);
+      fill.style.width = `${pct}%`;
+      lbl.textContent = `${d.exporting} ${pct}%`;
+      if (pct >= 100) {
+        clearInterval(timer);
+        btn.classList.remove('running');
+        btn.classList.add('done');
+        lbl.textContent = d.exportedDone;
+        setTimeout(() => {
+          state.exp.running = false;
+          btn.classList.remove('done');
+          fill.style.width = '0%';
+          lbl.textContent = t().exportPhoto;
+          goScreen('screen-exported');
+        }, 420);
+      }
+    }, 85);
+  });
+
+  function renderExported() {
+    const p = getActivePhoto();
+    const e = p.edits;
+    const vp = $('expViewport');
+    const img = $('expPreviewImg');
+    img.src = p.src;
+    img.style.filter = buildEditsFilter(e);
+    const baseScale = (e.rotate % 180 !== 0 ? 1.48 : 1) * (e.focalZoom || 1);
+    const sx = e.flipped ? -baseScale : baseScale;
+    img.style.transform = (e.rotate || baseScale > 1.001 || e.flipped)
+      ? `rotate(${e.rotate}deg) scale(${sx.toFixed(3)}, ${baseScale.toFixed(3)})`
+      : '';
+
+    if (e.crop === '1-1') {
+      vp.style.width = '246px';
+      vp.style.height = '246px';
+    } else if (e.crop === '4-3') {
+      vp.style.width = '328px';
+      vp.style.height = '246px';
+    } else {
+      vp.style.width = '100%';
+      vp.style.height = '100%';
+    }
+
+    const ext = state.exp.fmt.toLowerCase();
+    $('expResultFilename').textContent = `${getPhotoTitle(p)}.${ext}`;
+    $('expResSize').textContent = getExportSizeLabel();
+    $('expResFmt').textContent = state.exp.fmt;
+    $('expResQual').textContent = getExportQualLabel();
+    $('expResQualRow').classList.toggle('hidden', state.exp.fmt !== 'JPG');
+  }
+
+  $('btnExpContinue').addEventListener('click', () => goScreen('screen-editor'));
+  $('btnExpHome').addEventListener('click', () => goScreen('screen-album'));
+
+  /* =========================================================================
+   * 12. SHARED OVERLAY CLOSE LISTENERS & INITIAL BOOT
+   * ========================================================================= */
+  $('backdrop').addEventListener('click', closeOverlays);
+  document.querySelectorAll('[data-close]').forEach((btn) => btn.addEventListener('click', closeOverlays));
+
+  applyI18n();
 })();
