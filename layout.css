@@ -1,0 +1,237 @@
+/* Page 12 — use the prototype's single 440 × 956 coordinate space. */
+:root{--bg:#161616;--text:#f5f5f5;--muted:#aaa;--amber:#fff;--surface:#232323;--surface-2:#292929;--surface-3:#383838;--ease-ios:cubic-bezier(.22,.8,.2,1)}
+body{background:black;overscroll-behavior:none}
+.app{width:440px;height:956px;max-width:none;max-height:none;flex:none;transform:scale(var(--scale));touch-action:manipulation}
+button,input{font-family:inherit}
+button{cursor:pointer}
+.screen,.screen.active{transform:none;transition:none}
+.screen:not(.active){visibility:hidden}
+.status-bar{height:62px;padding:0 46px 0 64px;font-size:17px}
+.nav-bar{position:absolute;top:66px;left:0;right:0;height:48px;padding:0 6px;z-index:4}
+.nav-group{gap:4px}.icon-btn{width:44px;height:44px;background:transparent}
+.pill-btn{background:transparent;border:none;font-size:14px}
+.home-indicator{bottom:8px;background:white}
+.btn{height:54px;flex-shrink:0;border:0;border-radius:12px;font-size:15px}
+.btn-stack{gap:12px}.btn-primary{color:#111;background:#f5f5f5}.btn-secondary{background:#383838}
+#screen-launch,#screen-auth,#screen-welcome{background:linear-gradient(#0b0b0b,#181818 65%,#0b0b0b)}
+.aura-bg{inset:115px 0 auto;width:440px;height:470px;background:url(light.jpg) center/cover;mask-image:linear-gradient(transparent,black 8% 89%,transparent);pointer-events:none;transform-origin:50% 43%}
+.aura-bg>*,.launch-sub,.lang-pill>:not(#welcomeLangText){display:none}
+#screen-launch .aura-bg{transform:translateY(42px) scale(.53);mask-image:radial-gradient(ellipse,#000 45%,transparent 69%)}
+#screen-auth .aura-bg{top:37px}
+.launch-title,.welcome-card h1{font-family:'Songti SC','Noto Serif SC','SimSun',serif;letter-spacing:0;font-weight:600}
+.launch-title{position:absolute;inset:466px 0 auto;text-align:center;transform:none;font-size:42px}
+.lang-pill,.screen.active .lang-pill{position:absolute;top:66px;right:16px;width:144px;height:48px;padding:0;justify-content:center;font-size:14px;background:#232327;opacity:1;transform:none;transition:none}
+.welcome-card,.screen.active .welcome-card,.auth-card{position:absolute;inset:auto 16px 38px;margin:0;padding:26px;background:#232323;border:none;border-radius:20px;transform:none;opacity:1;transition:none}
+.welcome-card{height:316px}.welcome-card h1{font-size:36px;margin:0 12px 16px}.welcome-card p{margin:0 12px;font-size:15px;color:#ccc}
+.welcome-card .btn-stack{position:absolute;bottom:28px;left:24px;right:24px}
+.auth-card{bottom:86px;padding:24px 20px 22px}
+.auth-card h2{font-size:26px;margin:0 12px 8px}.auth-sub{font-size:15px;margin:0 12px 16px}
+.field-box{background:#29292c;height:80px;border-radius:12px;margin:0 0 8px;padding:10px 16px}.field-label{font-size:13px}.field-input{font-size:17px}
+.auth-links{margin:24px 0}.text-link{font-size:15px}.auth-foot{text-align:left;font-size:14px;margin:14px 0 0}.divider-or{margin:12px 0}
+#btnAuthBack{background:#232323;border-radius:50%;margin-left:10px}
+.album-scroll{position:absolute;inset:126px 0 116px;padding:0 20px;overflow-y:auto}
+.album-header{height:46px;margin:0 18px 18px;align-items:baseline}.album-header h1{font-size:28px;font-weight:600}
+.hero-card{height:230px;border-radius:20px;margin:0}.hero-badge,.hero-title,.tile-edited-dot{display:none}.hero-bottom{justify-content:flex-end;bottom:22px}.hero-cta{color:white;font-size:14px;background:none}
+.section-bar{margin:20px 12px 12px;height:24px}.section-bar h3{font-weight:500;font-size:16px}
+.photo-grid{gap:10px}.photo-tile{border:0;border-radius:12px;height:111px;aspect-ratio:auto}
+.album-dock{position:absolute;bottom:0;width:100%;height:116px;background:#161616;padding:14px 20px 48px;gap:10px}
+#albumNormalDock button{flex:1!important;display:flex;align-items:center;justify-content:center;gap:10px}
+#btnOpenCamera{background:#282828}#btnAlbumGuide{font-size:16px;border:1.8px solid white;border-radius:50%;width:19px;height:19px;padding:0;margin:0 14px}
+#screen-camera{background:#242424}
+#btnCamSample{position:absolute;left:50%;transform:translateX(-50%);background:#111;width:108px;height:36px!important;font-size:13px!important}
+#btnCamSettings{background:#313131;border-radius:50%;width:40px;height:40px;margin-right:2px}
+.pro-toggle{width:72px;height:34px;margin-left:18px;background:#111}.pro-knob,.pro-toggle.on .pro-knob{width:46px;height:30px;background:#363636;color:#eee}
+.vf-wrap{position:absolute;inset:144px 12px auto;padding:0;height:508px}.viewfinder{border-radius:24px}
+.dial-row{position:absolute;inset:664px 24px auto;height:50px;padding:0;gap:6px}
+#btnFlash,.focal-btn{width:48px;height:46px;background:#1e1e1e;font-size:16px;border:none}#btnFlash svg{width:26px;height:26px}
+#evWheel{height:50px;border:1.5px solid #3e3e3e;border-radius:10px;background:#191919}
+#evWheel .w-lbl,#evWheel .shot-badge{display:none}
+#evWheel .wheel-readout{bottom:8px;font-size:11px;background:none;color:white}
+#evWheel .wheel-pointer{top:8px;height:18px;background:white}
+.pro-bar{left:78px;right:78px;top:666px;bottom:auto;width:auto}
+.pro-tabs{gap:4px}.pro-chip{height:44px;display:flex;flex-direction:column-reverse;justify-content:center;gap:2px;border-radius:6px}
+.pro-chip.active{background:white;color:#111}
+#screen-camera:has(.pro-bar.show) #evWheel{transform:translateY(52px)}
+#evWheel{transition:transform .22s var(--ease-ios)}
+.shutter-wrap{position:absolute;top:780px;width:100%;padding:0}.shutter-btn{width:256px;height:56px;border:1.5px solid #111;border-radius:32px;background:#f5f5f5;color:#242424}.shutter-btn svg{width:42px;height:42px}
+.cam-bottom{position:absolute;inset:870px 20px auto;padding:0;height:46px}
+.thumb-btn{width:60px;height:42px;border-radius:8px}.film-pill{width:178px;height:40px;border-radius:6px;padding:1px;background:#262626;display:flex;align-items:center}
+.film-pill:before{content:'→';width:38px;font-size:24px}.film-pill span{background:#494949;border:1px solid #666;flex:1;line-height:34px;font-size:16px;border-radius:6px}
+#btnCamFlip{background:#313131;width:60px;height:42px;border-radius:22px}#btnCamFlip svg{width:28px;height:28px}
+
+
+/* Editor and adjustment states keep the same image anchor. */
+.editor-stage{margin:258px 0 0;height:293px;touch-action:none}
+.editor-dock{position:absolute;bottom:0;width:100%;margin:0;padding:6px 0 32px;border:0;background:#161616;border-radius:0}
+.editor-meta-bar{position:absolute;bottom:var(--dock-height,96px);width:100%;height:42px;padding:0 20px;transition:bottom .25s var(--ease-ios)}
+#btnCompareOrig{padding:0;font-size:14px;color:#ddd}.status-chip,.status-chip.edited{font-size:13px;background:none;padding:0;color:#bbb}
+#dockHandle{width:36px;background:#838383;position:relative;touch-action:none}
+#dockHandle:after{content:'';inset:-12px -58px;position:absolute}
+#screen-editor[data-panel=""] #dockHandle,#screen-editor.sub #dockHandle,#btnEdGuide{display:none}
+#edDelete{border:0;background:none;color:#ff6368;font-size:15px;margin-right:12px}
+#edTitle{margin-left:5px;font-weight:500!important}
+.dock-tabs{border:0;padding:4px 16px 0;gap:0}
+.dock-tab,.dock-tab.active{height:60px;background:none;gap:7px;font-size:13px}
+.dock-tab svg{width:24px;height:24px}
+.dock-head h4,.subtool-info h4{font-size:16px;font-weight:500;margin:0}.dock-head{height:24px}
+.dock-pane{padding:0 20px 10px}.tools-grid{gap:6px;grid-template-columns:repeat(5,1fr)!important}
+.tool-item{gap:3px;background:none;padding:5px 0;font-size:13px;color:#eee}
+.tool-icon,.tool-item.active .tool-icon{border:none;background:none;color:#eee;width:26px;height:26px}.tool-icon svg{width:24px;height:24px}
+#btnCustomTools{color:#eee;font-size:14px}
+#btnToggleAllTools{display:none}
+#pane-tools:has(.tool-item:nth-child(6)) #btnToggleAllTools{display:block}
+.exp-params{display:flex;flex-direction:column;gap:0;margin-bottom:14px}.exp-pill{display:flex;flex-direction:row;align-items:center;justify-content:space-between;padding:0 4px;height:46px;background:none;border:0;font-size:15px}.exp-pill strong,.exp-pill span{font-size:15px;font-weight:400}
+.exp-progress-btn{height:52px;border-radius:12px}.exp-progress-fill{transition:none;background:#fff}
+#popExpFmt,#popExpSize,#popExpQual{left:20px!important;right:20px!important;bottom:180px!important;background:#252525}
+.subtool-pane{height:244px;padding:0 26px}
+.subtool-actions{position:absolute;bottom:28px;left:0;right:0;border-top:1px solid #393939;padding:10px 24px;display:flex;justify-content:space-between}
+.subtool-actions button{flex:none;width:54px;background:none;color:#eee;font-size:13px;height:56px!important;padding:0}
+.subtool-actions button:before{display:block;font-size:26px;content:'×';line-height:28px}
+.subtool-actions button:last-child:before{content:'✓'}
+.subtool-info{margin:0 0 12px;min-height:64px}.subtool-info small{display:block;margin-top:12px;font-size:14px;color:#aaa}.subtool-val{font-size:32px;font-weight:600}
+.sub .editor-meta-bar{bottom:316px;justify-content:center}.sub #btnCompareOrig{font-size:12px;color:#aaa}
+.sub :is(#edStatusChip,#edDelete,#btnUndo,#btnRedo,#btnEdMore,#adjParamTabs,#btnAdjReset){display:none}
+.sub #edTitle{position:absolute;left:50%;transform:translateX(-50%);margin:0}
+#resetTool,#savedBack{position:absolute;right:8px;font-size:20px;color:white}
+#savedBack{right:auto;left:6px;font-size:30px}
+#screen-editor:not(.sub) #resetTool{display:none}
+.subtool-pane .wheel-box{display:none}
+.slider12{display:block;width:calc(100% - 28px);margin:18px 14px;height:8px;background:#474747;appearance:none;border-radius:4px;touch-action:none}
+.slider12::-webkit-slider-thumb{appearance:none;width:24px;height:24px;background:white;border-radius:100%}
+.range-legend{display:flex;justify-content:space-between;font-size:13px;color:#aaa}
+.export-card{margin:134px 20px 0;padding:8px 18px;border:none;border-radius:20px;background:linear-gradient(#101010 260px,transparent 260px)}
+.export-preview{height:244px;border-radius:8px;margin-bottom:27px}
+.ok-badge,.meta-row span{display:none}.export-fn{font-size:22px;font-weight:500}
+.meta-list{flex-direction:row;gap:6px}.meta-row{padding:0;height:20px;background:none;color:#bbb;font-size:14px}.meta-row strong{font-weight:400}.meta-row+.meta-row:before{content:'·';margin-right:6px}
+.export-bottom{position:absolute;left:20px;right:20px;margin:0;top:544px}
+.sheet{background:#282828;transition:transform var(--duration,250ms) var(--curve,var(--ease-ios)),opacity .18s}
+.sheet-grabber{touch-action:none}
+#sheetPicker.import,#sheetCustomTools,#sheetAccount{height:100%;padding-top:90px;border:0;border-radius:0;background:#161616;overflow:auto}
+#sheetPicker.import .sheet-grabber,#sheetCustomTools .sheet-grabber,#sheetAccount .sheet-grabber{position:absolute;left:16px;top:70px;width:44px;height:40px}
+#sheetPicker.import .sheet-grabber:before,#sheetCustomTools .sheet-grabber:before,#sheetAccount .sheet-grabber:before{content:'‹';height:36px;color:white;background:none;font-size:28px}
+.keyboard12{position:absolute;bottom:0;left:0;right:0;z-index:25;padding:10px 6px 38px;background:#29292b;transform:translateY(100%);transition:transform var(--keyboard-time,320ms) var(--ease-ios)}
+.keyboard12.open{transform:none}.keyboard12 div{display:flex;justify-content:center;gap:5px;margin:0 0 9px}
+.keyboard12 button{font-size:20px;color:white;background:#5b5b5d;border:none;width:38px;border-radius:6px;height:48px;box-shadow:0 1px 0 black;padding:0}
+.keyboard12 button:active{transform:translateY(-5px);background:#888}
+.keyboard12 .wide{flex:1;font-size:15px;background:#414143}
+.keyboard12 .space{flex:3;font-size:16px}
+#screen-review{padding:232px 40px 0}.review-img{width:290px;height:354px;object-fit:cover;border-radius:12px;margin:auto auto 28px;display:block}
+#screen-review .nav-bar{justify-content:flex-start;gap:12px}#screen-review .btn-stack{position:absolute;inset:auto 24px 40px;display:flex;flex-direction:row}#screen-review .btn{flex:1}
+#guidePreview{position:relative;overflow:hidden;border-radius:12px;margin-bottom:16px;touch-action:none}
+#guidePreview img{width:100%;display:block;filter:contrast(1.25) brightness(1.3);transition:filter .25s}
+#guidePreview.hold img{filter:none}
+#guidePreview.hold:after{content:'';position:absolute;inset:45% auto auto 60%;border:2px solid white;background:#fff6;width:36px;height:36px;border-radius:50%}
+#playDemo{margin-bottom:14px;height:40px}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+.nav-bar{margin:0}.exp-pill{flex:none}.exp-progress-btn.running .exp-progress-fill{background:#585858}
+#permission{width:380px;height:308px;background:#282828;border:none;padding:30px 28px}#permission h3{font-size:23px;margin-bottom:22px}#permission p{font-size:15px;line-height:1.9;margin-bottom:26px}
+#permission [data-close]{background:none;color:white}.auth-card{transition:transform .32s var(--ease-ios)}.typing .auth-foot{display:none}
+#screen-demo{padding:150px 24px 40px}#screen-demo .nav-bar{justify-content:flex-start}
+#screen-demo h1{margin:10px 14px 0;font-size:34px}#screen-demo p{color:#bbb;margin:12px 14px 30px}#guidePreview{margin:0 -24px 46px;border-radius:0}
+#guidePreview img{height:294px;object-fit:cover;filter:grayscale(1);pointer-events:none}#guidePreview.hold img{filter:none}
+#comparisonLabel{position:absolute;left:10px;top:14px;padding:8px;background:#1119}
+#demoBar{width:100%;height:4px;accent-color:white}#playDemo{margin:auto 0 0;height:54px}
+#tutorial{margin-bottom:12px}
+#customToolsList .setting-row{padding:0 16px;gap:16px;justify-content:start;background:#242424;border:none;height:52px}
+#customToolsList .moveTool{margin-left:auto;width:52px;height:48px;background:none;border:none;color:white;font-size:24px;touch-action:none}
+#customCancel,#btnSaveCustomTools{position:absolute;bottom:56px;left:20px;width:112px;height:54px!important;border-radius:12px;justify-content:center}
+#btnSaveCustomTools{left:144px;width:276px}
+#screen-review .review-img{margin:0 auto 32px}
+#popLang{transform-origin:top right}
+#screen-editor[data-panel=""] #dockHandle{display:none}
+
+
+.launch-title{margin:0;line-height:56px}
+.pro-chip.active span,.pro-chip.active b{color:#161616}.pro-chip.active,.pro-toggle.on{border-color:#4a4a4a}
+.pro-toggle.on{background:#111}.pro-chip{border-radius:7px;box-shadow:none}
+.icon-btn{border:none}.icon-btn svg{width:23px;height:23px}
+#btnEdMore{font-size:22px}#btnAccount svg{border:2px solid white;border-radius:50%;width:19px;height:19px}
+.subtool-actions button{display:flex;flex-direction:column;align-items:center;justify-content:center;white-space:nowrap;gap:3px}
+.subtool-actions button:before{height:28px}
+.subtool-pane{height:226px}.sub .editor-meta-bar{bottom:318px}
+#evWheel .w-tick.third{top:10px;height:14px}.center-cross:after{box-shadow:26px 0 0 white,-26px 0 0 white}
+#evWheel .w-tick.sub{top:14px;height:7px;background:#666}
+#evWheel .w-tick.major{top:8px}
+#screen-editor:not(.sub) #edTitle{max-width:125px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#screen-editor[data-panel=tools] #dockHandle{margin-bottom:10px}
+.dock-tab,.tool-item,.album-header h1,.section-bar h3,.hero-cta,.field-input,.text-link{font-weight:400}
+#editorDock .style-tile{width:60px;flex:0 0 60px;padding:0}.styles-row{gap:7px}
+#editorDock .style-thumb{width:60px;height:60px}
+#editorDock .style-tile.active{border-color:white}
+#styleActiveName{display:none}
+#btnCompareOrig svg{width:16px;height:16px}
+.shutter-btn:active{transform:scale(.95)}
+#screen-camera .pro-bar.show .pro-chip.active{background:#f5f5f5}
+#screen-camera .vf-photo{transition:transform .26s var(--ease)}
+#screen-editor .editor-img{transition:transform .2s var(--ease),filter .16s ease}
+#screen-editor.sub .editor-img{transition:transform .2s var(--ease)}
+#screen-editor .photo-viewport{transition:height .2s ease,width .2s ease}
+#screen-editor .subtool-pane .range-legend{margin-top:30px}
+#screen-editor.sub #btnCompareOrig span{font-size:12px}
+#screen-editor.sub #btnCompareOrig:lang(zh) span{font-size:0}
+#screen-editor.sub #btnCompareOrig:lang(zh) span:after{content:'按住照片查看原图';font-size:12px}
+#screen-editor .exp-progress-label{width:100%;display:flex;justify-content:space-between;padding:0 8px;text-align:left;font-weight:500}
+#screen-editor .exp-progress-btn:not(.running) .exp-progress-label{justify-content:center;font-weight:600}
+#screen-editor .exp-progress-label:after{content:attr(data-percent)}
+
+
+#modalGuide{width:398px;background:#313131;border-radius:18px;top:736px;border:none;padding:18px 20px}
+#modalGuide h3{font-size:23px;margin:10px 0 14px}#modalGuide p{color:#ccc;font-size:15px}
+#modalGuide.intro{top:228px;width:360px;left:244px}
+#guideStep{font-size:13px}#guideClose{position:absolute;right:4px;top:4px;color:#ddd;font-size:24px}
+#modalGuide .modal-btns{justify-content:flex-end}#modalGuide [data-close],#modalGuide:not(.intro) #tutorial{display:none}
+#modalGuide .btn{width:110px;height:44px!important;font-size:14px}
+#modalGuide.intro #tutorial{position:absolute;bottom:18px;right:20px;width:48%;background:white;color:black;margin:0}
+#modalGuide.intro .modal-btns{justify-content:flex-start}#modalGuide.intro #btnGuideNext{width:43%;background:#444;color:white}
+.spot{outline:2px solid white;outline-offset:-2px}
+#sheetPicker .photo-tile{height:106px;overflow:visible;margin-bottom:25px}
+#sheetPicker .photo-tile img{border-radius:12px}
+#sheetPicker .photo-tile span{display:block;font-size:11px;color:#ccc;margin-top:5px}
+#sheetPicker.import .photo-grid{margin-top:60px;row-gap:25px}
+#sheetPicker.import p{font-size:14px;color:#aaa}
+#sheetPicker.import .btn{position:absolute;bottom:60px;left:24px;right:24px;width:392px}
+#sheetPicker:not(.import) :is(p,.btn),#btnCropReset,#btnRotate90{display:none}
+#sub-rotate .ratio-row button{flex:1;height:44px}#sub-rotate .ratio-row{display:flex}
+#screen-editor[data-panel=rotate] .subtool-actions button,#screen-editor[data-panel=wb] .subtool-actions button{flex:1;background:#242424}
+#screen-editor:is([data-panel=rotate],[data-panel=wb]) .subtool-actions button:before{display:none}
+#screen-editor:is([data-panel=rotate],[data-panel=wb]) .subtool-actions button:last-child{background:white;color:black}
+#healLayer{position:absolute;inset:0;pointer-events:none}
+#healLayer .heal-dot,#expViewport .heal-dot{width:36px;height:36px;mask-image:radial-gradient(black 45%,transparent 70%);border:none}
+#screen-editor[data-panel=heal] #healLayer .heal-dot{outline:1px solid white;mask-image:none}
+#screen-editor #btnAdjReset{display:none}
+#screen-editor .style-tile.active .style-thumb{border-color:#fff}
+#screen-editor .ratio-row .ratio-btn.active{background:white;color:#161616}
+#screen-editor .ratio-row .ratio-btn{border:none}
+#screen-editor .subtool-actions{gap:10px}
+
+
+#screen-launch .aura-bg{transform:translateY(-18px) scale(.47);filter:grayscale(1)}
+#screen-editor[data-panel=styles] #dockHandle,#screen-editor[data-panel=styles] #dockTabs,#screen-editor[data-panel=styles] :is(#edDelete,#btnUndo,#btnRedo,#btnEdMore,#edStatusChip){display:none!important}
+#screen-editor[data-panel=styles] #edTitle{position:absolute;left:50%;transform:translateX(-50%);margin:0}
+#screen-editor[data-panel=styles] .editor-meta-bar{bottom:318px;justify-content:center}
+#screen-editor[data-panel=styles] #pane-styles{height:190px;padding:12px 16px;background:#222;border-radius:18px 18px 0 0}
+#screen-editor[data-panel=styles] .dock-head{margin-bottom:4px}
+#screen-editor[data-panel=styles] .subtool-actions{background:#161616;align-items:center;font-size:13px}
+#screen-editor[data-panel=styles] .style-tile{gap:3px;font-size:12px}
+#screen-editor[data-panel=styles] .style-thumb{height:52px;border-radius:6px}
+#modalCustomSize,#deleteAccount{inset:0;width:100%;height:100%;border:0;border-radius:0;transform:none;background:#161616;padding:76px 20px 36px;z-index:39}
+#app:has(:is(#modalCustomSize,#deleteAccount).open) #backdrop{z-index:37}
+#modalCustomSize h3,#deleteAccount h3{font-weight:500;margin-left:38px;margin-bottom:78px}
+#modalCustomSize .field-box{display:flex;align-items:center;border-bottom:2px solid white;border-radius:8px 8px 0 0}
+#modalCustomSize .field-box:after{content:'px';color:#aaa}
+#modalCustomSize .field-box input{font-size:32px;color:white}
+#modalCustomSize p{position:absolute;top:290px;font-size:15px}
+#customSizeErr{margin-top:52px!important;font-size:15px!important}
+#modalCustomSize .modal-btns{position:absolute;bottom:36px;left:20px;right:20px}
+#modalCustomSize .modal-btns button{height:58px!important}
+#btnSaveCustomSize{flex:3}#modalCustomSize [data-close]{flex:1}
+#numericPad{position:absolute;top:490px;left:20px;right:20px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#numericPad button{height:58px;font-size:21px;border:none;background:#242424;border-radius:12px;color:#fff}
+#numericPad button:active{transform:scale(.94);background:#444}
+#deleteAccount p{color:#ff6b70;font-size:16px;margin:0 18px 60px}
+#deleteAccount .btn{margin-bottom:12px;background:#282828}
+#deleteOK{color:#ff6b70}
+#screen-review .review-img{margin-left:auto;margin-right:auto}
+#app:has(.sheet.import.open,.sheet#sheetCustomTools.open,.sheet#sheetAccount.open) .status-bar{z-index:53}
+

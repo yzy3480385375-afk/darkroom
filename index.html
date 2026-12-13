@@ -1,16 +1,634 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#000000">
-<title>照片暗房 · Darkroom</title>
-<link rel="preconnect" href="https://www.figma.com">
-<style>html{background:#000;color:white;font:16px system-ui}body{margin:0;display:grid;place-items:center;min-height:100dvh}a{color:white;padding:16px}</style>
-<noscript><meta http-equiv="refresh" content="0;url=https://www.figma.com/proto/hHxd6WAVl5GYqAuM57Fuay/Untitled?page-id=1642-22809&amp;node-id=1566-37827&amp;starting-point-node-id=1566-37827&amp;scaling=scale-down&amp;hide-ui=1"></noscript>
-</head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>照片暗房 · Darkroom</title>
+  <link rel="stylesheet" href="./styles.css?v=12a" />
+<link rel="stylesheet" href="./layout.css?v=12a"><link rel="preload" href="./light.jpg" as="image"></head>
 <body>
-<a id="launch" href="https://www.figma.com/proto/hHxd6WAVl5GYqAuM57Fuay/Untitled?page-id=1642-22809&amp;node-id=1566-37827&amp;starting-point-node-id=1566-37827&amp;scaling=scale-down&amp;hide-ui=1">打开照片暗房 · Darkroom</a>
-<script>location.replace(document.getElementById('launch').href)</script>
+  <div class="app" id="app">
+    <!-- Persistent iOS Status Bar -->
+    <div class="status-bar">
+      <span>9:41</span>
+      <div class="status-icons">
+        <svg width="17" height="12" viewBox="0 0 17 12" fill="currentColor"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="4.5" y="5" width="3" height="7" rx="1"/><rect x="9" y="2.5" width="3" height="9.5" rx="1"/><rect x="13.5" y="0" width="3" height="12" rx="1"/></svg>
+        <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M1 4.2C5.2 0.8 10.8 0.8 15 4.2"/><path d="M3.6 7C6.2 4.9 9.8 4.9 12.4 7"/><circle cx="8" cy="10" r="1.2" fill="currentColor" stroke="none"/></svg>
+        <svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x="0.75" y="0.75" width="21" height="10.5" rx="3" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.2"/><rect x="2.5" y="2.5" width="17.5" height="7" rx="1.8" fill="currentColor"/><path d="M23 4.2V7.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </div>
+    </div>
+
+    <!-- 01 · LAUNCH -->
+    <section class="screen active" id="screen-launch">
+      <div class="aura-bg"><div class="aura-orb"></div><div class="aura-core"></div></div>
+      <div class="launch-title" data-i18n="appName">照片暗房</div>
+      <div class="launch-sub" data-i18n="launchSub">光影与色调的静谧空间</div>
+    </section>
+
+    <!-- 02 · WELCOME -->
+    <section class="screen" id="screen-welcome">
+      <div class="aura-bg"><div class="aura-orb"></div><div class="aura-core"></div></div>
+      <button class="lang-pill" id="btnWelcomeLang">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        <span id="welcomeLangText">简体中文</span>
+        <span>⌄</span>
+      </button>
+      <div class="welcome-card">
+        <h1 data-i18n="appName">照片暗房</h1>
+        <p data-i18n="welcomeDesc">选一张照片，细调它的光线与色调。</p>
+        <div class="btn-stack">
+          <button class="btn btn-primary" id="btnGoLogin" data-i18n="login">登录</button>
+          <button class="btn btn-secondary" id="btnGoRegister" data-i18n="createAccount">创建账户</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 · AUTH (Login / Register / Forgot) -->
+    <section class="screen" id="screen-auth">
+      <div class="aura-bg"><div class="aura-orb"></div><div class="aura-core"></div></div>
+      <div class="nav-bar">
+        <button class="icon-btn" id="btnAuthBack" aria-label="返回">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <div></div>
+      </div>
+      <div class="auth-card">
+        <h2 id="authTitle">邮箱登录</h2>
+        <div class="auth-sub" id="authSub">首次使用可先创建账户。</div>
+
+        <div class="field-box" id="emailBox">
+          <label class="field-label" data-i18n="email">邮箱</label>
+          <div class="field-input-row">
+            <input class="field-input" id="inputEmail" type="email" placeholder="name@example.com" autocomplete="off" />
+            <button class="field-icon-btn" id="btnClearEmail" style="display:none" title="清除">×</button>
+          </div>
+        </div>
+
+        <div class="field-box" id="passBox">
+          <label class="field-label" id="passLabel" data-i18n="password">密码</label>
+          <div class="field-input-row">
+            <input class="field-input" id="inputPass" type="password" placeholder="输入密码" />
+            <button class="field-icon-btn" id="btnToggleEye" title="显示或隐藏密码">
+              <svg id="eyeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="auth-links" id="authLinks">
+          <button class="text-link muted" id="btnForgotLink" data-i18n="forgotPass">忘记密码?</button>
+          <button class="text-link" id="btnSwitchAuthMode" data-i18n="createAccount">创建账户</button>
+        </div>
+
+        <button class="btn btn-primary" id="btnAuthSubmit" data-i18n="login">登录</button>
+
+        <div id="demoWrap">
+          <div class="divider-or" data-i18n="or">或</div>
+          <button class="btn btn-secondary" id="btnDemoLogin" data-i18n="demoLogin">使用演示账户登录</button>
+          <div class="auth-foot" data-i18n="demoHint">演示账户会在本次预览结束后重置。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 · ALBUM -->
+    <section class="screen" id="screen-album">
+      <div class="nav-bar">
+        <button class="icon-btn" id="btnAccount" aria-label="账户与设置">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M5 20c1.5-4 12.5-4 14 0"/></svg>
+        </button>
+        <div class="nav-group">
+          <button class="pill-btn" id="btnAlbumManage" data-i18n="manage">管理</button>
+          <button class="icon-btn" id="btnAlbumGuide" aria-label="修图指南">?</button>
+        </div>
+      </div>
+
+      <div class="album-scroll">
+        <div class="album-header">
+          <h1 data-i18n="myAlbum">我的相册</h1>
+          <span class="album-count" id="albumCountText">本机 · 共 9 张</span>
+        </div>
+
+        <!-- Recent Edit Hero Card -->
+        <div class="hero-card" id="albumHeroCard">
+          <img id="heroImg" src="./room.jpg" alt="" />
+          <div class="hero-grad"></div>
+          <div class="hero-badge" data-i18n="recentEdit">最近编辑</div>
+          <div class="hero-bottom">
+            <div class="hero-title" id="heroTitle">窗边</div>
+            <div class="hero-cta" data-i18n="continueEditArrow">继续编辑 ›</div>
+          </div>
+        </div>
+
+        <div class="section-bar">
+          <h3 id="otherPhotosHeading">其他照片 · 8</h3>
+          <span data-i18n="byTime">按时间</span>
+        </div>
+
+        <div class="photo-grid" id="albumGrid"></div>
+      </div>
+
+      <!-- Bottom Dock (Normal vs Manage Mode) -->
+      <div class="album-dock" id="albumNormalDock">
+        <button class="btn btn-primary" id="btnAddPhoto" style="flex:1.25" data-i18n="addPhoto">添加照片</button>
+        <button class="btn btn-secondary" id="btnOpenCamera" style="flex:1" data-i18n="takePhoto">拍照</button>
+      </div>
+      <div class="album-dock" id="albumManageDock" style="display:none">
+        <button class="btn btn-secondary" id="btnManageCancel" style="flex:1" data-i18n="cancel">取消</button>
+        <button class="btn btn-danger" id="btnManageDelete" style="flex:1.3" disabled data-i18n="deleteSelected">删除所选 (0)</button>
+      </div>
+    </section>
+
+    <!-- 05 · CAMERA -->
+    <section class="screen" id="screen-camera">
+      <div class="nav-bar">
+        <div class="nav-group">
+          <button class="icon-btn" id="btnCamBack" aria-label="返回相册">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <div class="pro-toggle" id="proToggle" role="switch" aria-checked="false">
+            <div class="pro-knob">PRO</div>
+          </div>
+        </div>
+
+        <button class="pill-btn" id="btnCamSample" style="height:32px;font-size:12px">
+          <span style="width:5px;height:5px;border-radius:50%;background:#e5e5ea"></span>
+          <span id="camSampleText" data-i18n="switchSample">切换样片</span>
+        </button>
+
+        <button class="icon-btn" id="btnCamSettings" aria-label="拍摄设置">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2" fill="#111"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2" fill="#111"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="11" cy="17" r="2" fill="#111"/></svg>
+        </button>
+      </div>
+
+      <div class="vf-wrap">
+        <div class="viewfinder" id="viewfinder">
+          <img class="vf-photo" id="vfPhoto" src="./room.jpg" alt="" draggable="false" />
+          <div class="vf-grid" id="vfGrid"></div>
+          <div class="center-cross"></div>
+          <div class="level-line" id="levelLine"></div>
+          <div class="hud-pill" id="camHud">0.0 EV</div>
+          <div class="focus-ring" id="focusRing"></div>
+          <div class="shutter-curtain" id="shutterCurtain"></div>
+
+          <!-- Independent PRO Parameter Pills (Single tap: select, Double tap: reset to Auto) -->
+          <div class="pro-bar" id="proBar">
+            <div class="pro-tabs">
+              <button class="pro-chip active" data-pro="iso" title="单击调节 / 双击恢复 Auto"><span>ISO</span><b id="proIsoVal">Auto</b></button>
+              <button class="pro-chip" data-pro="ss" title="单击调节 / 双击恢复 Auto"><span>SS</span><b id="proSsVal">Auto</b></button>
+              <button class="pro-chip" data-pro="focus" title="单击调节 / 双击恢复 Auto"><span>Focus</span><b id="proFocusVal">Auto</b></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Unified 60fps Physical Rolling Wheel (Normal: EV -3..+3 | PRO: ISO / SS / F) -->
+      <div class="dial-row">
+        <button class="icon-btn" id="btnFlash" aria-label="闪光灯">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+            <line id="flashSlash" x1="3" y1="3" x2="21" y2="21" stroke-width="2"/>
+          </svg>
+        </button>
+
+        <div class="wheel-box" id="evWheel" title="按住左右自由滚动（双击归零 / 恢复 Auto）">
+          <div class="wheel-track" id="evTrack"></div>
+          <div class="wheel-fade-l"></div>
+          <div class="wheel-fade-r"></div>
+          <div class="wheel-pointer"></div>
+          <div class="wheel-readout" id="evReadout">0.0 EV</div>
+        </div>
+
+        <button class="focal-btn" id="btnFocal">24</button>
+      </div>
+
+      <div class="shutter-wrap">
+        <button class="shutter-btn" id="btnShutter" aria-label="拍摄">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+            <circle cx="12" cy="12" r="9.5"/>
+            <line x1="14.31" y1="8" x2="20.05" y2="17.94"/><line x1="9.69" y1="8" x2="21.17" y2="8"/>
+            <line x1="7.38" y1="12" x2="13.12" y2="2.06"/><line x1="9.69" y1="16" x2="3.95" y2="6.06"/>
+            <line x1="14.31" y1="16" x2="2.83" y2="16"/><line x1="16.62" y1="12" x2="10.88" y2="21.94"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="cam-bottom">
+        <button class="thumb-btn" id="btnCamThumb" aria-label="最近拍摄">
+          <img id="camThumbImg" src="./room.jpg" alt="" />
+          <span class="shot-badge" id="shotBadge">0</span>
+        </button>
+        <button class="film-pill" id="btnCamFilm"><span id="camFilmLabel">TC1</span></button>
+        <button class="icon-btn" id="btnCamFlip" aria-label="切换镜头">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><path d="M9 14a3 3 0 0 1 5.12-2.12"/><path d="M15 14a3 3 0 0 1-5.12 2.12"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- 06 · EDITOR WORKBENCH (incl. inline Adjust / Local / WB / Crop / Heal!) -->
+    <section class="screen" id="screen-editor">
+      <div class="nav-bar">
+        <div class="nav-group">
+          <button class="icon-btn" id="btnEdBack" aria-label="返回相册">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <span id="edTitle" style="font-size:16px;font-weight:700">窗边</span>
+        </div>
+        <div class="nav-group">
+          <button id="edDelete">删除</button><button id="resetTool" class="icon-btn">↶</button><button class="icon-btn" id="btnUndo" title="撤销" disabled>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+          </button>
+          <button class="icon-btn" id="btnRedo" title="重做" disabled>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"/></svg>
+          </button>
+          <button class="icon-btn" id="btnEdGuide" aria-label="修图指南">?</button>
+          <button class="icon-btn" id="btnEdMore" aria-label="更多">⋯</button>
+        </div>
+      </div>
+
+      <!-- Fixed-position Photo Stage (zero jump between Workbench & Sub-tools!) -->
+      <div class="editor-stage" id="editorStage">
+        <div class="photo-viewport" id="photoViewport">
+          <img class="editor-img" id="edImg" src="./room.jpg" alt="" draggable="false" />
+          <div class="local-overlay" id="localOverlay"></div>
+          <div class="local-handle" id="localHandle"></div>
+          <div id="healLayer"></div>
+        </div>
+        <div class="orig-badge" id="origBadge" data-i18n="original">原片</div>
+      </div>
+
+      <div class="editor-meta-bar">
+        <button class="pill-btn" id="btnCompareOrig">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+          <span data-i18n="holdCompare">按住对比原片</span>
+        </button>
+        <div class="status-chip" id="edStatusChip">3:2 · 未调整</div>
+      </div>
+
+      <!-- Bottom Dock -->
+      <div class="editor-dock" id="editorDock">
+        <div class="dock-handle" id="dockHandle"></div>
+
+        <!-- MAIN TAB 1: STYLES -->
+        <div class="dock-pane" id="pane-styles">
+          <div class="dock-head">
+            <h4 data-i18n="photoStyles">照片样式</h4>
+            <div class="dock-head-actions"><span id="styleActiveName">原图 · 默认</span></div>
+          </div>
+          <div class="styles-row" id="stylesRow"></div><div class="subtool-actions"><button class="btn" id="cancelStyle" data-i18n="cancel">取消</button><span data-i18n="tabStyles">样式</span><button class="btn" id="applyStyle" data-i18n="apply">应用</button></div>
+        </div>
+
+        <!-- MAIN TAB 2: TOOLS -->
+        <div class="dock-pane active" id="pane-tools">
+          <div class="dock-head">
+            <h4 id="toolsHeading" data-i18n="favTools">常用工具</h4>
+            <div class="dock-head-actions">
+              <button class="bright" id="btnToggleAllTools" data-i18n="allTools">全部工具</button>
+              <button id="btnCustomTools" data-i18n="customizeArrow">自定义 ›</button>
+            </div>
+          </div>
+          <div class="tools-grid" id="toolsGrid"></div>
+        </div>
+
+        <!-- MAIN TAB 3: EXPORT -->
+        <div class="dock-pane" id="pane-export">
+          <div class="dock-head">
+            <h4 data-i18n="exportSettings">导出设置</h4>
+            <div class="dock-head-actions"><span data-i18n="origKept">原始底片会保留</span></div>
+          </div>
+          <div class="exp-params">
+            <button class="exp-pill" id="btnExpSize">
+              <span data-i18n="size">尺寸</span>
+              <strong><em id="valExpSize" style="font-style:normal">原始</em> ⌄</strong>
+            </button>
+            <button class="exp-pill" id="btnExpFmt">
+              <span data-i18n="format">格式</span>
+              <strong><em id="valExpFmt" style="font-style:normal">JPG</em> ⌄</strong>
+            </button>
+            <button class="exp-pill" id="btnExpQual">
+              <span data-i18n="quality">画质</span>
+              <strong><em id="valExpQual" style="font-style:normal">高 95%</em> ⌄</strong>
+            </button>
+          </div>
+          <button class="exp-progress-btn" id="btnDoExport">
+            <div class="exp-progress-fill" id="expProgFill"></div>
+            <span class="exp-progress-label" id="expProgLabel" data-i18n="exportPhoto">导出图片</span>
+          </button>
+        </div>
+
+        <!-- SUB-TOOL: BASIC ADJUST (5 switchable params + 60fps ruler!) -->
+        <div class="subtool-pane" id="sub-auto"><div class="subtool-info"><div><h4>自动调整强度</h4><small>负值柔化 · 0 原片 · 正值增强</small></div><div id="autoText" class="subtool-val">+78%</div></div><input type="range" class="slider12" id="autoRange" min="-100" max="100" value="78"><div class="range-legend"><span>−100%</span><span>0 · 归零</span><span>+100%</span></div><div class="subtool-actions"><button data-sub-cancel class="btn" data-i18n="cancel">取消</button><button data-sub-apply class="btn" data-i18n="apply">应用</button></div></div>
+<div class="subtool-pane" id="sub-rotate"><div class="subtool-info"><div><h4 id="rotationText"></h4><small>每次旋转90°，仍使用当前选择的照片</small></div></div><div class="ratio-row"><button id="restoreAngle" class="btn btn-secondary">恢复原始方向</button><button id="rotateClockwise" class="btn btn-primary">旋转90°</button></div><div class="subtool-actions"><button data-sub-cancel class="btn" data-i18n="cancel">取消</button><button data-sub-apply class="btn" data-i18n="apply">应用</button></div></div><div class="subtool-pane" id="sub-adjust">
+          <div class="param-tabs" id="adjParamTabs"></div>
+          <div class="subtool-info">
+            <div>
+              <h4 id="adjCurName">亮度</h4>
+              <small id="adjCurDesc">向左压暗 · 0 为原片 · 向右提亮</small>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px">
+              <div class="subtool-val" id="adjCurVal">0</div>
+              <button class="icon-btn" id="btnAdjReset" style="width:32px;height:32px" title="重置当前参数">↺</button>
+            </div>
+          </div>
+          <div class="wheel-box" id="adjWheel">
+            <div class="wheel-track" id="adjTrack"></div>
+            <div class="wheel-fade-l"></div>
+            <div class="wheel-fade-r"></div>
+            <div class="wheel-pointer"></div>
+            <div class="wheel-readout" id="adjReadout">0</div>
+          </div>
+          <div class="subtool-actions">
+            <button class="btn btn-secondary" id="btnSubCancel" style="height:44px" data-i18n="cancel">取消</button>
+            <button class="btn btn-primary" id="btnSubApply" style="height:44px" data-i18n="apply">应用</button>
+          </div>
+        </div>
+
+        <!-- SUB-TOOL: LOCAL ADJUST -->
+        <div class="subtool-pane" id="sub-local">
+          <div class="subtool-info">
+            <div>
+              <h4 data-i18n="toolLocal">局部调整</h4>
+              <small data-i18n="localHint">拖动照片上的虚线圈定位光照区域</small>
+            </div>
+            <div class="subtool-val" id="localVal">+30</div>
+          </div>
+          <div class="wheel-box" id="localWheel">
+            <div class="wheel-track" id="localTrack"></div>
+            <div class="wheel-fade-l"></div>
+            <div class="wheel-fade-r"></div>
+            <div class="wheel-pointer"></div>
+            <div class="wheel-readout" id="localReadout">+30</div>
+          </div>
+          <div class="subtool-actions">
+            <button class="btn btn-secondary" data-sub-cancel style="height:44px" data-i18n="cancel">取消</button>
+            <button class="btn btn-primary" data-sub-apply style="height:44px" data-i18n="apply">应用</button>
+          </div>
+        </div>
+
+        <!-- SUB-TOOL: WHITE BALANCE -->
+        <div class="subtool-pane" id="sub-wb">
+          <div class="subtool-info">
+            <div>
+              <h4 data-i18n="toolWb">白平衡 · 色温</h4>
+              <small data-i18n="wbHint">向左偏冷青 · 0 为原片 · 向右偏暖黄</small>
+            </div>
+            <div class="subtool-val" id="wbVal">0</div>
+          </div>
+          <div class="wheel-box" id="wbWheel">
+            <div class="wheel-track" id="wbTrack"></div>
+            <div class="wheel-fade-l"></div>
+            <div class="wheel-fade-r"></div>
+            <div class="wheel-pointer"></div>
+            <div class="wheel-readout" id="wbReadout">0</div>
+          </div>
+          <div class="subtool-actions">
+            <button class="btn btn-secondary" data-sub-cancel style="height:44px" data-i18n="cancel">取消</button>
+            <button class="btn btn-primary" data-sub-apply style="height:44px" data-i18n="apply">应用</button>
+          </div>
+        </div>
+
+        <!-- SUB-TOOL: CROP & ROTATE -->
+        <div class="subtool-pane" id="sub-crop">
+          <div class="subtool-info">
+            <div>
+              <h4 data-i18n="toolCrop">剪裁与旋转</h4>
+              <small id="cropHint">原始 3:2 · 0°</small>
+            </div>
+            <button class="pill-btn" id="btnRotate90" style="height:32px;font-size:12px">↻ 90°</button>
+          </div>
+          <div class="ratio-row">
+            <button class="ratio-btn active" data-ratio="orig">3:2</button>
+            <button class="ratio-btn" data-ratio="1-1">1:1</button>
+            <button class="ratio-btn" data-ratio="4-3">4:3</button>
+            <button class="ratio-btn" id="btnCropReset" data-i18n="reset">复位</button>
+          </div>
+          <div class="subtool-actions">
+            <button class="btn btn-secondary" data-sub-cancel style="height:44px" data-i18n="cancel">取消</button>
+            <button class="btn btn-primary" data-sub-apply style="height:44px" data-i18n="apply">应用</button>
+          </div>
+        </div>
+
+        <!-- SUB-TOOL: HEAL -->
+        <div class="subtool-pane" id="sub-heal">
+          <div class="subtool-info">
+            <div>
+              <h4 data-i18n="toolHeal">修复消除</h4>
+              <small data-i18n="healHint">轻点上方照片任意瑕疵点即可取样修复</small>
+            </div>
+            <div class="subtool-val" id="healCount">0 处</div>
+          </div>
+          <div class="subtool-actions">
+            <button class="btn btn-secondary" data-sub-cancel style="height:44px" data-i18n="cancel">取消</button>
+            <button class="btn btn-primary" data-sub-apply style="height:44px" data-i18n="apply">应用</button>
+          </div>
+        </div>
+
+        <!-- Bottom 3-Tab Switcher -->
+        <div class="dock-tabs" id="dockTabs">
+          <button class="dock-tab" data-tab="styles">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="9.5" cy="10" r="1.2" fill="currentColor"/><circle cx="14.5" cy="10" r="1.2" fill="currentColor"/><circle cx="12" cy="14.5" r="1.2" fill="currentColor"/></svg>
+            <span data-i18n="tabStyles">样式</span>
+          </button>
+          <button class="dock-tab active" data-tab="tools">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2" fill="#18181b"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2" fill="#18181b"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="10" cy="17" r="2" fill="#18181b"/></svg>
+            <span data-i18n="tabTools">工具</span>
+          </button>
+          <button class="dock-tab" data-tab="export">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 20h16"/></svg>
+            <span data-i18n="tabExport">导出</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 08 · EXPORT COMPLETE -->
+    <section class="screen" id="screen-exported">
+      <div class="nav-bar" style="justify-content:center">
+        <button id="savedBack" class="icon-btn">‹</button><span style="font-size:16px;font-weight:500" data-i18n="savedToAlbum">已保存到相册</span>
+      </div>
+
+      <div class="export-card">
+        <div class="export-preview">
+          <div class="photo-viewport" id="expViewport">
+            <img class="editor-img" id="expPreviewImg" src="./room.jpg" alt="" />
+          </div>
+        </div>
+        <div class="export-fn-row">
+          <div class="ok-badge">✓</div>
+          <div class="export-fn" id="expResultFilename">窗边.jpg</div>
+        </div>
+        <div class="meta-list">
+          <div class="meta-row"><span data-i18n="outSize">输出尺寸</span><strong id="expResSize">原始</strong></div>
+          <div class="meta-row"><span data-i18n="fileFormat">文件格式</span><strong id="expResFmt">JPG</strong></div>
+          <div class="meta-row" id="expResQualRow"><span data-i18n="jpgQuality">JPG 图像质量</span><strong id="expResQual">高 95%</strong></div>
+        </div>
+      </div>
+
+      <div class="export-bottom">
+        <button class="btn btn-primary" id="btnExpContinue" data-i18n="continueEdit">继续编辑</button>
+        <button class="btn btn-secondary" id="btnExpHome" data-i18n="backHome">回到主页</button>
+      </div>
+    </section>
+
+    <!-- SHARED OVERLAY BACKDROP -->
+    <div class="overlay-backdrop" id="backdrop"></div>
+
+    <!-- Language Popover -->
+    <div class="popover" id="popLang" style="top:110px;right:20px">
+      <button class="pop-item" data-lang="zh"><span>简体中文</span><span id="chkZh">✓</span></button>
+      <button class="pop-item" data-lang="ko"><span>한국어</span><span id="chkKo" style="display:none">✓</span></button>
+    </div>
+
+    <!-- Editor More Menu Popover -->
+    <div class="popover" id="popEdMore" style="top:110px;right:16px">
+      <button class="pop-item" id="moreOriginal">查看原片</button><button class="pop-item" id="moreCustom"><span data-i18n="customFavTools">自定义常用工具</span><span>›</span></button>
+      <button class="pop-item" id="moreLang"><span data-i18n="interfaceLang">界面语言</span><span id="moreLangVal">中文</span></button>
+      <button class="pop-item" id="moreReplace"><span data-i18n="replacePhoto">更换照片</span><span>›</span></button>
+      <button class="pop-item danger" id="moreDelete"><span data-i18n="deletePhoto">删除照片</span></button>
+    </div>
+
+    <!-- Export Dropdown Popovers -->
+    <div class="popover" id="popExpSize" style="bottom:160px;left:18px"></div>
+    <div class="popover" id="popExpFmt" style="bottom:160px;left:130px"></div>
+    <div class="popover" id="popExpQual" style="bottom:160px;right:18px"></div>
+
+    <!-- Photo Picker Sheet (添加照片 / 选择取景照片) -->
+    <div class="sheet" id="sheetPicker">
+      <div class="dock-handle sheet-grabber" data-close role="button" aria-label="收起面板"></div>
+      <div class="sheet-head">
+        <h3 id="pickerTitle" data-i18n="pickPhotoTitle">选择照片导入</h3>
+      </div>
+      <p>选择一张照片，进入编辑工作台。</p><div class="photo-grid" id="pickerGrid"></div><button class="btn btn-secondary" data-close>返回相册</button>
+    </div>
+
+    <!-- Camera Film Sheet -->
+    <div class="sheet" id="sheetFilm">
+      <div class="dock-handle sheet-grabber" data-close role="button" aria-label="收起面板"></div>
+      <div class="sheet-head">
+        <h3 data-i18n="filmPreset">胶片预设</h3>
+      </div>
+      <div class="film-grid">
+        <button class="film-card active" data-film="TC1">
+          <img src="./room.jpg" style="filter:contrast(1.06) saturate(1.12) sepia(0.14)" alt="" />
+          <strong>TC1</strong><small data-i18n="filmTc1">温暖负片</small>
+        </button>
+        <button class="film-card" data-film="原相">
+          <img src="./room.jpg" alt="" />
+          <strong data-i18n="filmOrig">原相</strong><small data-i18n="filmOrigDesc">自然还原</small>
+        </button>
+        <button class="film-card" data-film="黑白">
+          <img src="./room.jpg" style="filter:grayscale(1) contrast(1.24)" alt="" />
+          <strong data-i18n="filmBw">黑白</strong><small data-i18n="filmBwDesc">高反差银盐</small>
+        </button>
+      </div>
+    </div>
+
+    <!-- Camera Settings Sheet (Strict Page 12 iOS HIG Layout) -->
+    <div class="sheet sheet-ios-list" id="sheetCamSettings">
+      <div class="dock-handle sheet-grabber" data-close role="button" aria-label="收起面板"></div>
+      <div class="sheet-head">
+        <h3 data-i18n="camSettings">拍摄设置</h3>
+      </div>
+      <div class="ios-list">
+        <div class="ios-row" id="setRowGrid">
+          <div class="ios-row-left">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2.5"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/></svg>
+            <span data-i18n="gridShort">九宫格</span>
+          </div>
+          <div class="switch on" id="swGrid"><div class="switch-dot"></div></div>
+        </div>
+        <div class="ios-row" id="setRowLevel">
+          <div class="ios-row-left">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="8" width="20" height="8" rx="2.5"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><line x1="5" y1="12" x2="8" y2="12"/><line x1="16" y1="12" x2="19" y2="12"/></svg>
+            <span data-i18n="levelShort">水平仪</span>
+          </div>
+          <div class="switch" id="swLevel"><div class="switch-dot"></div></div>
+        </div>
+        <div class="ios-row" id="setRowFlash">
+          <div class="ios-row-left">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z"/></svg>
+            <span data-i18n="flashLabel">闪光灯</span>
+          </div>
+          <div class="switch" id="swFlash"><div class="switch-dot"></div></div>
+        </div>
+        <div class="ios-row" id="setRowPro">
+          <div class="ios-row-left">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="9" y1="4.5" x2="9" y2="9.5"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="15" y1="9.5" x2="15" y2="14.5"/><line x1="4" y1="17" x2="20" y2="17"/><line x1="10" y1="14.5" x2="10" y2="19.5"/></svg>
+            <span data-i18n="proModeLabel">专业模式</span>
+          </div>
+          <div class="switch" id="swPro"><div class="switch-dot"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Customize Favorite Tools Sheet -->
+    <div class="sheet" id="sheetCustomTools"><button class="btn btn-secondary" id="customCancel" data-close>取消</button>
+      <div class="dock-handle sheet-grabber" data-close role="button" aria-label="收起面板"></div>
+      <div class="sheet-head">
+        <h3 data-i18n="customFavTools">自定义常用工具</h3>
+        <button class="pill-btn" id="btnSaveCustomTools" style="height:32px;background:#f5f5f7;color:#111;font-weight:700" data-i18n="save">保存</button>
+      </div>
+      <div id="customToolsList"></div>
+    </div>
+
+    <!-- Account & Settings Sheet -->
+    <div class="sheet" id="sheetAccount">
+      <div class="dock-handle sheet-grabber" data-close role="button" aria-label="收起面板"></div>
+      <div class="sheet-head">
+        <h3 data-i18n="accountSettings">账户与设置</h3>
+      </div>
+      <div class="setting-row" style="cursor:default"><span data-i18n="curAccount">当前账户</span><strong id="accEmailDisplay" style="color:var(--text)">demo@darkroom.app</strong></div>
+      <div class="setting-row" id="accSwitchLang"><span data-i18n="interfaceLang">界面语言</span><strong id="accLangVal">简体中文 ›</strong></div>
+      <div class="setting-row" id="accSignOut" style="color:var(--text-2)"><span data-i18n="signOut">退出登录</span><span>›</span></div>
+      <div class="setting-row" id="accDelete" style="color:#ff6b70"><span data-i18n="deleteAccount">删除账户</span><span>›</span></div>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal error-modal" id="modalAuthErr">
+      <h3 data-i18n="authErrTitle">请补全登录信息</h3>
+      <p id="authErrDesc">邮箱与密码均不能为空，请轻点缺失字段完成输入。</p>
+      <button class="btn btn-danger" id="btnAuthErrOk" style="height:44px" data-i18n="goFill">去填写</button>
+    </div>
+
+    <div class="modal" id="modalDeletePhoto">
+      <h3 data-i18n="delPhotoTitle">删除这张照片？</h3>
+      <p data-i18n="delPhotoDesc">删除后将从我的相册移除，无法撤销。</p>
+      <div class="modal-btns">
+        <button class="btn btn-secondary" data-close style="height:44px" data-i18n="cancel">取消</button>
+        <button class="btn btn-danger" id="btnConfirmDelPhoto" style="height:44px" data-i18n="confirmDel">确认删除</button>
+      </div>
+    </div>
+
+    <div class="modal" id="modalCustomSize">
+      <h3 data-i18n="customLongEdge">自定义长边像素</h3>
+      <p data-i18n="customSizeDesc">请输入 64 ~ 4096 之间的长边像素值。</p>
+      <div class="field-box" id="customSizeBox">
+        <input class="field-input" id="inputCustomSize" type="text" maxlength="4" placeholder="—" inputmode="none" />
+      </div>
+      <div id="numericPad"></div><div id="customSizeErr" style="font-size:12px;color:#ff6b70;margin:-6px 0 12px;display:none">请输入 64 ~ 4096 之间的有效数字。</div>
+      <div class="modal-btns">
+        <button class="btn btn-secondary" data-close style="height:44px" data-i18n="cancel">取消</button>
+        <button class="btn btn-primary" id="btnSaveCustomSize" style="height:44px">应用尺寸</button>
+      </div>
+    </div>
+
+    <div class="modal" id="modalGuide">
+      <div id="guideStep"></div><button id="guideClose" class="icon-btn">×</button><h3 id="guideTitle">修图导览 · 1/3</h3>
+      <p id="guideDesc">点选任意照片进入工作台，底部「样式 / 工具 / 导出」支持原位切换。</p>
+      <button id="tutorial" class="btn btn-secondary">手势演示</button><div class="modal-btns">
+        <button class="btn btn-secondary" data-close style="height:44px" data-i18n="close">关闭</button>
+        <button class="btn btn-primary" id="btnGuideNext" style="height:44px" data-i18n="nextStep">下一步</button>
+      </div>
+    </div>
+
+    <section class="screen" id="screen-review"><div class="nav-bar"><button class="icon-btn" id="reviewBack">‹</button><span>最近拍摄</span></div><img class="review-img" id="reviewImg"><strong id="reviewName"></strong><div class="btn-stack"><button class="btn btn-secondary" id="returnCam">返回相机</button><button class="btn btn-primary" id="reviewEdit">编辑照片</button></div></section>
+<div id="keyboard" class="keyboard12"></div>
+<div class="modal" id="permission"><h3>允许使用相机？</h3><p>允许后，你可以取景、拍照并编辑照片。<br>也可以直接从相册选择照片。</p><button class="btn btn-primary" id="allowCam">允许使用相机</button><button class="btn" data-close>暂不使用</button></div>
+<div class="modal" id="deleteAccount"><h3>删除这个账户？</h3><p>将立即删除本次演示中的账户信息。相册里的示例照片会保留。</p><button class="btn btn-danger" id="deleteOK">删除账户</button><button class="btn btn-secondary" data-close>取消</button></div>
+<div class="modal" id="confirmation"><h3 id="confirmTitle"></h3><button class="btn btn-primary" id="confirmNext">继续</button></div>
+<section class="screen" id="screen-demo"><div class="nav-bar"><button class="icon-btn" id="demoBack">←</button>手势演示</div><h1>长按对照原片</h1><p>窗边　/　黑白样式</p><div id="guidePreview"><img src="room.jpg"><span id="comparisonLabel">黑白效果</span></div><progress id="demoBar" max="1" value="0"></progress><p id="demoClock"></p><h3>按住看原片，松开看效果</h3><p>播放后，留意按住和松开时的画面。</p><button class="btn btn-primary" id="playDemo">播放演示</button></section>
+<div class="toast" id="toast">已保存</div>
+    <div class="home-indicator"></div>
+  </div>
+
+  <script src="./motion.js?v=12a"></script><script src="./app.js?v=12a"></script>
 </body>
 </html>
