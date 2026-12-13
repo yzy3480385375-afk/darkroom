@@ -855,10 +855,7 @@
   /* =========================================================================
    * 7. 01 LAUNCH -> 02 WELCOME -> 03 AUTH
    * ========================================================================= */
-  let launchTimer = setTimeout(() => {
-    if (state.screen === 'screen-launch') goScreen('screen-welcome');
-  }, delay12(matchMedia("(prefers-reduced-motion: reduce)").matches?55:140));
-
+  let launchTimer;
   $('screen-launch').addEventListener('click', () => {
     clearTimeout(launchTimer);
     goScreen('screen-welcome');
@@ -1073,7 +1070,7 @@
       tile.className = 'photo-tile' + (isSel ? ' selected' : '');
 
       const img = document.createElement('img');
-      img.src = p.src;
+      img.loading='lazy';img.src = p.src;
       img.alt = getPhotoTitle(p);
       img.style.filter = buildEditsFilter(p.edits);
       if ((p.edits.focalZoom && p.edits.focalZoom > 1.001) || p.edits.flipped) {
@@ -1143,7 +1140,7 @@
       const isCamActive = mode === 'camera' && (state.cam.sampleIdx % 9) === i;
       tile.className = 'photo-tile' + (isCamActive ? ' selected' : '');
       const img = document.createElement('img');
-      img.src = PHOTO_SRCS[i];
+      img.loading='lazy';img.src = PHOTO_SRCS[i];
       img.alt = t().photoNames[i];
       tile.appendChild(img);const caption=document.createElement('span');caption.textContent=img.alt;tile.appendChild(caption);
 
@@ -2325,8 +2322,25 @@
       play(el,i,k,[{opacity:.55,transform:'translateY(26px) scale(.96)'},{opacity:1,transform:'none'}]);
     }else play(el,i,k,[{opacity:.25},{opacity:1}]);
   }
-  glimmer('screen-launch');
-  play(q('#screen-launch .aura-bg'),140,1,[{opacity:0,transform:'translateY(-18px) scale(.3)'},{opacity:1,transform:'translateY(-18px) scale(.47)'}]);
+  // The first visible frame starts the clock, even when the tab opened in the background.
+  async function prepareLaunch(){
+    const light=new Image();
+    light.src='./light.jpg';
+    await light.decode().catch(()=>{});
+    if(document.hidden)await new Promise(resolve=>{
+      function visible(){if(!document.hidden){document.removeEventListener('visibilitychange',visible);resolve()}}
+      document.addEventListener('visibilitychange',visible);
+    });
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      if(state.screen!=='screen-launch')return;
+      glimmer('screen-launch');
+      play(q('#screen-launch .aura-bg'),140,1,[{opacity:0,transform:'translateY(-18px) scale(.3)'},{opacity:1,transform:'translateY(-18px) scale(.47)'}]);
+      launchTimer=setTimeout(()=>{
+        if(state.screen==='screen-launch')goScreen('screen-welcome');
+      },delay12(reduced.matches?55:140));
+    }));
+  }
+  window.addEventListener('load',prepareLaunch,{once:true});
   $('screen-camera').append($('proBar'));
   $('app').style.setProperty('--keyboard-time',duration(142,3)+'ms');
   function overlayMotion(el){

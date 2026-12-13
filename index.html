@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>照片暗房 · Darkroom</title>
   <link rel="stylesheet" href="./styles.css?v=12a" />
-<link rel="stylesheet" href="./layout.css?v=12a"><link rel="preload" href="./light.jpg" as="image"></head>
+<link rel="stylesheet" href="./layout.css?v=12a"><link rel="preload" href="./light.jpg" as="image" fetchpriority="high"></head>
 <body>
   <div class="app" id="app">
     <!-- Persistent iOS Status Bar -->
@@ -109,7 +109,7 @@
 
         <!-- Recent Edit Hero Card -->
         <div class="hero-card" id="albumHeroCard">
-          <img id="heroImg" src="./room.jpg" alt="" />
+          <img loading="lazy" id="heroImg" src="./room.jpg" alt="" />
           <div class="hero-grad"></div>
           <div class="hero-badge" data-i18n="recentEdit">最近编辑</div>
           <div class="hero-bottom">
@@ -161,7 +161,7 @@
 
       <div class="vf-wrap">
         <div class="viewfinder" id="viewfinder">
-          <img class="vf-photo" id="vfPhoto" src="./room.jpg" alt="" draggable="false" />
+          <img loading="lazy" class="vf-photo" id="vfPhoto" src="./room.jpg" alt="" draggable="false" />
           <div class="vf-grid" id="vfGrid"></div>
           <div class="center-cross"></div>
           <div class="level-line" id="levelLine"></div>
@@ -213,7 +213,7 @@
 
       <div class="cam-bottom">
         <button class="thumb-btn" id="btnCamThumb" aria-label="最近拍摄">
-          <img id="camThumbImg" src="./room.jpg" alt="" />
+          <img loading="lazy" id="camThumbImg" src="./room.jpg" alt="" />
           <span class="shot-badge" id="shotBadge">0</span>
         </button>
         <button class="film-pill" id="btnCamFilm"><span id="camFilmLabel">TC1</span></button>
@@ -247,7 +247,7 @@
       <!-- Fixed-position Photo Stage (zero jump between Workbench & Sub-tools!) -->
       <div class="editor-stage" id="editorStage">
         <div class="photo-viewport" id="photoViewport">
-          <img class="editor-img" id="edImg" src="./room.jpg" alt="" draggable="false" />
+          <img loading="lazy" class="editor-img" id="edImg" src="./room.jpg" alt="" draggable="false" />
           <div class="local-overlay" id="localOverlay"></div>
           <div class="local-handle" id="localHandle"></div>
           <div id="healLayer"></div>
@@ -448,7 +448,7 @@
       <div class="export-card">
         <div class="export-preview">
           <div class="photo-viewport" id="expViewport">
-            <img class="editor-img" id="expPreviewImg" src="./room.jpg" alt="" />
+            <img loading="lazy" class="editor-img" id="expPreviewImg" src="./room.jpg" alt="" />
           </div>
         </div>
         <div class="export-fn-row">
@@ -507,15 +507,15 @@
       </div>
       <div class="film-grid">
         <button class="film-card active" data-film="TC1">
-          <img src="./room.jpg" style="filter:contrast(1.06) saturate(1.12) sepia(0.14)" alt="" />
+          <img loading="lazy" src="./room.jpg" style="filter:contrast(1.06) saturate(1.12) sepia(0.14)" alt="" />
           <strong>TC1</strong><small data-i18n="filmTc1">温暖负片</small>
         </button>
         <button class="film-card" data-film="原相">
-          <img src="./room.jpg" alt="" />
+          <img loading="lazy" src="./room.jpg" alt="" />
           <strong data-i18n="filmOrig">原相</strong><small data-i18n="filmOrigDesc">自然还原</small>
         </button>
         <button class="film-card" data-film="黑白">
-          <img src="./room.jpg" style="filter:grayscale(1) contrast(1.24)" alt="" />
+          <img loading="lazy" src="./room.jpg" style="filter:grayscale(1) contrast(1.24)" alt="" />
           <strong data-i18n="filmBw">黑白</strong><small data-i18n="filmBwDesc">高反差银盐</small>
         </button>
       </div>
@@ -619,16 +619,16 @@
       </div>
     </div>
 
-    <section class="screen" id="screen-review"><div class="nav-bar"><button class="icon-btn" id="reviewBack">‹</button><span>最近拍摄</span></div><img class="review-img" id="reviewImg"><strong id="reviewName"></strong><div class="btn-stack"><button class="btn btn-secondary" id="returnCam">返回相机</button><button class="btn btn-primary" id="reviewEdit">编辑照片</button></div></section>
+    <section class="screen" id="screen-review"><div class="nav-bar"><button class="icon-btn" id="reviewBack">‹</button><span>最近拍摄</span></div><img loading="lazy" class="review-img" id="reviewImg"><strong id="reviewName"></strong><div class="btn-stack"><button class="btn btn-secondary" id="returnCam">返回相机</button><button class="btn btn-primary" id="reviewEdit">编辑照片</button></div></section>
 <div id="keyboard" class="keyboard12"></div>
 <div class="modal" id="permission"><h3>允许使用相机？</h3><p>允许后，你可以取景、拍照并编辑照片。<br>也可以直接从相册选择照片。</p><button class="btn btn-primary" id="allowCam">允许使用相机</button><button class="btn" data-close>暂不使用</button></div>
 <div class="modal" id="deleteAccount"><h3>删除这个账户？</h3><p>将立即删除本次演示中的账户信息。相册里的示例照片会保留。</p><button class="btn btn-danger" id="deleteOK">删除账户</button><button class="btn btn-secondary" data-close>取消</button></div>
 <div class="modal" id="confirmation"><h3 id="confirmTitle"></h3><button class="btn btn-primary" id="confirmNext">继续</button></div>
-<section class="screen" id="screen-demo"><div class="nav-bar"><button class="icon-btn" id="demoBack">←</button>手势演示</div><h1>长按对照原片</h1><p>窗边　/　黑白样式</p><div id="guidePreview"><img src="room.jpg"><span id="comparisonLabel">黑白效果</span></div><progress id="demoBar" max="1" value="0"></progress><p id="demoClock"></p><h3>按住看原片，松开看效果</h3><p>播放后，留意按住和松开时的画面。</p><button class="btn btn-primary" id="playDemo">播放演示</button></section>
+<section class="screen" id="screen-demo"><div class="nav-bar"><button class="icon-btn" id="demoBack">←</button>手势演示</div><h1>长按对照原片</h1><p>窗边　/　黑白样式</p><div id="guidePreview"><img loading="lazy" src="room.jpg"><span id="comparisonLabel">黑白效果</span></div><progress id="demoBar" max="1" value="0"></progress><p id="demoClock"></p><h3>按住看原片，松开看效果</h3><p>播放后，留意按住和松开时的画面。</p><button class="btn btn-primary" id="playDemo">播放演示</button></section>
 <div class="toast" id="toast">已保存</div>
     <div class="home-indicator"></div>
   </div>
 
-  <script src="./motion.js?v=12a"></script><script src="./app.js?v=12a"></script>
+  <script src="./motion.js?v=12a"></script><script src="./app.js?v=12b"></script>
 </body>
 </html>
