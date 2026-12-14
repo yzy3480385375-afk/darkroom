@@ -1919,18 +1919,47 @@
     $('btnRedo').disabled = state.editor.redoStack.length === 0;
   }
 
+  function fitViewportAspect(vp, img, crop, maxW, maxH) {
+    if (crop === '1-1') {
+      const s = Math.min(maxW, maxH);
+      vp.style.width = `${s}px`;
+      vp.style.height = `${s}px`;
+      return;
+    }
+    if (crop === '4-3') {
+      const w = Math.min(maxW, Math.round(maxH * (4 / 3)));
+      vp.style.width = `${w}px`;
+      vp.style.height = `${Math.round(w * (3 / 4))}px`;
+      return;
+    }
+    if (img.naturalWidth > 0 && img.naturalHeight > 0 && img.naturalHeight > img.naturalWidth) {
+      const ratio = img.naturalWidth / img.naturalHeight;
+      const w = Math.max(120, Math.min(maxW, Math.round(maxH * ratio)));
+      vp.style.width = `${w}px`;
+      vp.style.height = `${maxH}px`;
+    } else {
+      vp.style.width = '';
+      vp.style.height = '';
+    }
+  }
+
   function renderEditorPhoto() {
     const p = getActivePhoto();
     const e = p.edits;
     const img = $('edImg');
-    if (img.getAttribute('src')!==p.src)img.src = p.src;
-
     const vp = $('photoViewport');
+    const applyFit = () => fitViewportAspect(vp, img, state.editor.comparing ? 'orig' : e.crop, 440, 293);
+    if (img.getAttribute('src') !== p.src) {
+      img.onload = applyFit;
+      img.src = p.src;
+    }
+
     vp.classList.remove('crop-1-1', 'crop-4-3');
     if (!state.editor.comparing) {
       if (e.crop === '1-1') vp.classList.add('crop-1-1');
       else if (e.crop === '4-3') vp.classList.add('crop-4-3');
     }
+    applyFit();
 
     if (state.editor.comparing) {
       img.style.filter = '';
@@ -1969,7 +1998,8 @@
     }
 
     // Meta status chip
-    const ratioLabel = e.crop === 'orig' ? '3:2' : e.crop.replace('-', ':');
+    const isPortrait = img.naturalHeight > img.naturalWidth;
+    const ratioLabel = e.crop === 'orig' ? (isPortrait ? '3:4' : '3:2') : e.crop.replace('-', ':');
     const edited = isEdited(e);
     const chip = $('edStatusChip');
     chip.textContent = ratioLabel;
@@ -2682,16 +2712,9 @@
         : '';
     }
 
-    if (e.crop === '1-1') {
-      vp.style.width = '246px';
-      vp.style.height = '246px';
-    } else if (e.crop === '4-3') {
-      vp.style.width = '328px';
-      vp.style.height = '246px';
-    } else {
-      vp.style.width = '100%';
-      vp.style.height = '100%';
-    }
+    const applyExpFit = () => fitViewportAspect(vp, img, e.crop, 364, 244);
+    img.onload = applyExpFit;
+    applyExpFit();
 
     vp.querySelectorAll('.local-overlay,.heal-dot').forEach(n=>n.remove());
     if (!lastExportedUrl) {
