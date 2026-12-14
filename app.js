@@ -1389,6 +1389,35 @@
 
   let liveStream = null;
   let camGen = 0;
+  let preferredBackDeviceId = '';
+
+  function pickMainBackCamera(devices) {
+    const backs = devices.filter((d) => {
+      if (d.kind !== 'videoinput' || !d.deviceId) return false;
+      const lbl = (d.label || '').toLowerCase();
+      if (!lbl) return false;
+      if (/\b(front|user|selfie|前置)\b/.test(lbl)) return false;
+      return /\b(back|rear|environment|后置)\b/.test(lbl);
+    });
+    if (!backs.length) return null;
+    // Android Camera2 API guarantees camera ID 0 is the primary 1x main rear sensor.
+    const cam0 = backs.find((d) => /\bcamera2?\s*0\b/i.test(d.label || ''));
+    if (cam0) return cam0;
+    const explicitMain = backs.find((d) => /\b(main|primary|standard|1x|主摄)\b/i.test(d.label || ''));
+    if (explicitMain) return explicitMain;
+    // Exclude telephoto / ultra-wide / macro / depth auxiliary lenses
+    const nonAux = backs.find((d) => !/(tele|zoom|ultra|wide|macro|depth|bokeh|mono|ir|aux|0\.5|0\.6|2x|3x|5x|10x)/i.test(d.label || ''));
+    return nonAux || backs[0];
+  }
+
+  function resetHardwareZoom(stream) {
+    const track = stream?.getVideoTracks?.()?.[0];
+    const caps = track?.getCapabilities?.();
+    if (caps && caps.zoom && typeof caps.zoom.min === 'number' && typeof caps.zoom.max === 'number') {
+      const targetZoom = (caps.zoom.min <= 1 && caps.zoom.max >= 1) ? 1 : caps.zoom.min;
+      track.applyConstraints({ advanced: [{ zoom: targetZoom }] }).catch(() => {});
+    }
+  }
 
   function stopLiveCamera() {
     ++camGen;
@@ -1429,18 +1458,41 @@
     renderCamera();
 
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: false,
-        video: {
-          facingMode: { ideal: state.cam.facing },
-          width: { ideal: 1440 },
-          height: { ideal: 1920 }
-        }
-      });
+      const wantBack = state.cam.facing !== 'user';
+      const baseVideo = wantBack && preferredBackDeviceId
+        ? { deviceId: { exact: preferredBackDeviceId }, width: { ideal: 1920 }, height: { ideal: 1080 } }
+        : { facingMode: { ideal: state.cam.facing }, width: { ideal: 1920 }, height: { ideal: 1080 } };
+
+      let stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: baseVideo });
       if (ticket !== camGen || state.screen !== 'screen-camera') {
         stream.getTracks().forEach((tr) => tr.stop());
         return;
       }
+
+      // On multi-lens Android phones, ensure we are on the 1x primary rear camera (not 3x telephoto)
+      if (wantBack && !preferredBackDeviceId && navigator.mediaDevices.enumerateDevices) {
+        try {
+          const devices = await navigator.mediaDevices.enumerateDevices();
+          const mainBack = pickMainBackCamera(devices);
+          const curId = stream.getVideoTracks()[0]?.getSettings?.().deviceId || '';
+          if (mainBack && mainBack.deviceId) {
+            preferredBackDeviceId = mainBack.deviceId;
+            if (curId && mainBack.deviceId !== curId) {
+              stream.getTracks().forEach((tr) => tr.stop());
+              stream = await navigator.mediaDevices.getUserMedia({
+                audio: false,
+                video: { deviceId: { exact: mainBack.deviceId }, width: { ideal: 1920 }, height: { ideal: 1080 } }
+              });
+              if (ticket !== camGen || state.screen !== 'screen-camera') {
+                stream.getTracks().forEach((tr) => tr.stop());
+                return;
+              }
+            }
+          }
+        } catch (_) {}
+      }
+
+      resetHardwareZoom(stream);
       liveStream = stream;
       const actualFacing = stream.getVideoTracks()[0]?.getSettings?.().facingMode;
       if (actualFacing === 'user' || actualFacing === 'environment') {
@@ -1458,6 +1510,10 @@
       if (fromUserTap) flashCamHud(state.lang === 'zh' ? '实景已连接' : '실시간 연결됨');
     } catch (err) {
       if (ticket !== camGen) return;
+      if (preferredBackDeviceId) {
+        preferredBackDeviceId = '';
+        return connectLiveCamera(fromUserTap);
+      }
       state.cam.source = 'sample';
       renderCamera();
       const denied = err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError');
