@@ -1195,7 +1195,7 @@
       const img = document.createElement('img');
       img.loading='lazy';img.src = PHOTO_SRCS[i];
       img.alt = t().photoNames[i];
-      tile.appendChild(img);const caption=document.createElement('span');caption.textContent=img.alt;tile.appendChild(caption);
+      tile.appendChild(img);
 
       tile.addEventListener('click', () => {
         closeOverlays();

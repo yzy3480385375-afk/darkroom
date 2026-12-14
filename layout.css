@@ -198,12 +198,13 @@ video.vf-photo{width:100%;height:100%;object-fit:cover;display:block}
 #modalGuide.intro #tutorial{position:absolute;bottom:18px;right:20px;width:48%;background:white;color:black;margin:0}
 #modalGuide.intro .modal-btns{justify-content:flex-start}#modalGuide.intro #btnGuideNext{width:43%;background:#444;color:white}
 .spot{outline:2px solid white;outline-offset:-2px}
-#sheetPicker .photo-tile{height:106px;overflow:visible;margin-bottom:25px}
+#sheetPicker .photo-tile{height:112px;overflow:hidden;margin-bottom:0;border-radius:12px}
 #sheetPicker .photo-tile img{border-radius:12px}
-#sheetPicker .photo-tile span{display:block;font-size:11px;color:#ccc;margin-top:5px}
+#sheetPicker .photo-tile span{display:none}
 .picker-sys-btn{height:46px!important;margin:0 0 14px;background:#28282c;border:1px solid rgba(255,255,255,.12)!important;font-size:14px!important;font-weight:500}
 .picker-sys-btn.live-active{border-color:rgba(48,209,88,.55)!important;color:#30d158}
-#sheetPicker.import .photo-grid{margin-top:16px;row-gap:25px}
+#sheetPicker .photo-grid{gap:10px}
+#sheetPicker.import .photo-grid{margin-top:16px;row-gap:10px}
 #sheetPicker.import p{font-size:14px;color:#aaa;margin:0 0 14px 8px}
 #sheetPicker.import .picker-back-btn{position:absolute;bottom:48px;left:20px;right:20px;width:auto}
 #sheetPicker:not(.import) :is(p,.picker-back-btn),#btnCropReset,#btnRotate90{display:none}
