@@ -108,6 +108,9 @@ video.vf-photo{width:100%;height:100%;object-fit:cover;display:block}
 .ok-badge,.meta-row span{display:none}.export-fn{font-size:22px;font-weight:500}
 .meta-list{flex-direction:row;gap:6px}.meta-row{padding:0;height:20px;background:none;color:#bbb;font-size:14px}.meta-row strong{font-weight:400}.meta-row+.meta-row:before{content:'·';margin-right:6px}
 .export-bottom{position:absolute;left:20px;right:20px;margin:0;top:544px}
+.export-sub-btns{display:flex;gap:10px}
+.export-sub-btns .btn{flex:1}
+#expPreviewImg{-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto}
 .sheet{background:#282828;opacity:0;visibility:hidden;transition:transform var(--duration,250ms) var(--curve,var(--ease-ios)),opacity .2s ease,visibility 0s linear .26s}
 .sheet.open{opacity:1;visibility:visible;transition:transform var(--duration,250ms) var(--curve,var(--ease-ios)),opacity .18s ease,visibility 0s}
 .sheet-grabber{touch-action:none}

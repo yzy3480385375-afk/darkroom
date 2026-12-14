@@ -82,6 +82,9 @@
       jpgQuality: 'JPG 图像质量',
       continueEdit: '继续编辑',
       backHome: '回到主页',
+      saveToPhone: '保存到手机相册',
+      saveSuccessToast: '已保存到手机相册',
+      downloadStartToast: '已开始下载成片，可在相册/文件中查看',
       customFavTools: '自定义常用工具',
       interfaceLang: '界面语言',
       langShort: '中文',
@@ -250,6 +253,9 @@
       jpgQuality: 'JPG 화질',
       continueEdit: '이어서 편집',
       backHome: '홈으로',
+      saveToPhone: '휴대폰 앨범에 저장',
+      saveSuccessToast: '휴대폰 앨범에 저장되었습니다',
+      downloadStartToast: '사진 다운로드를 시작했습니다',
       customFavTools: '자주 쓰는 도구 설정',
       interfaceLang: '언어 설정',
       langShort: '한국어',
@@ -2518,6 +2524,110 @@
     );
   });
 
+  let lastExportedFile = null;
+  let lastExportedUrl = '';
+
+  async function renderEditedPhotoBlob(p) {
+    const e = p.edits;
+    const srcImg = new Image();
+    srcImg.crossOrigin = 'anonymous';
+    srcImg.src = p.src;
+    await new Promise((resolve, reject) => {
+      if (srcImg.complete && srcImg.naturalWidth) return resolve();
+      srcImg.onload = resolve;
+      srcImg.onerror = reject;
+    });
+
+    const nw = srcImg.naturalWidth || 1200;
+    const nh = srcImg.naturalHeight || 800;
+    const rot = ((e.rotate % 360) + 360) % 360;
+    const swapped = rot === 90 || rot === 270;
+    const baseW = swapped ? nh : nw;
+    const baseH = swapped ? nw : nh;
+
+    let targetAspect = baseW / baseH;
+    if (e.crop === '1-1') targetAspect = 1;
+    else if (e.crop === '4-3') targetAspect = 4 / 3;
+
+    let longEdge = Math.max(baseW, baseH);
+    if (state.exp.size === '2048') longEdge = 2048;
+    else if (state.exp.size === '1080') longEdge = 1080;
+    else if (state.exp.size === 'custom') longEdge = Math.max(64, Math.min(4096, Number(state.exp.customPx) || 2048));
+    longEdge = Math.min(4096, longEdge);
+
+    const outW = targetAspect >= 1 ? Math.round(longEdge) : Math.round(longEdge * targetAspect);
+    const outH = targetAspect >= 1 ? Math.round(longEdge / targetAspect) : Math.round(longEdge);
+
+    const canvas = document.createElement('canvas');
+    canvas.width = outW;
+    canvas.height = outH;
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingQuality = 'high';
+    ctx.fillStyle = '#111111';
+    ctx.fillRect(0, 0, outW, outH);
+
+    ctx.save();
+    ctx.filter = buildEditsFilter(e) || 'none';
+    ctx.translate(outW / 2, outH / 2);
+    if (rot) ctx.rotate((rot * Math.PI) / 180);
+    const zoom = e.focalZoom || 1;
+    const coverScale = Math.max(outW / baseW, outH / baseH) * zoom;
+    const drawW = nw * coverScale;
+    const drawH = nh * coverScale;
+    if (e.flipped) ctx.scale(-1, 1);
+    ctx.drawImage(srcImg, -drawW / 2, -drawH / 2, drawW, drawH);
+    ctx.restore();
+
+    // Bake local lighting adjustment if active
+    if (e.localOn && e.localVal !== 0) {
+      const cx = (e.localX / 100) * outW;
+      const cy = (e.localY / 100) * outH;
+      const radius = Math.max(outW, outH) * 0.45;
+      const alpha = Math.min(0.68, Math.abs(e.localVal) / 85);
+      const isLight = e.localVal > 0;
+      ctx.save();
+      ctx.globalCompositeOperation = isLight ? 'screen' : 'multiply';
+      const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
+      if (isLight) {
+        grad.addColorStop(0, `rgba(255,244,214,${alpha.toFixed(2)})`);
+        grad.addColorStop(0.5, `rgba(255,244,214,${(alpha * 0.35).toFixed(2)})`);
+        grad.addColorStop(1, 'rgba(255,244,214,0)');
+      } else {
+        grad.addColorStop(0, `rgba(0,0,0,${alpha.toFixed(2)})`);
+        grad.addColorStop(0.5, `rgba(0,0,0,${(alpha * 0.35).toFixed(2)})`);
+        grad.addColorStop(1, 'rgba(0,0,0,0)');
+      }
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, outW, outH);
+      ctx.restore();
+    }
+
+    const isPng = state.exp.fmt === 'PNG';
+    const mime = isPng ? 'image/png' : 'image/jpeg';
+    const ext = isPng ? 'png' : 'jpg';
+    const qual = isPng ? undefined : Math.max(0.5, Math.min(1, Number(state.exp.qual) / 100 || 0.95));
+
+    const blob = await new Promise((resolve, reject) => {
+      canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Export failed'))), mime, qual);
+    });
+    const safeTitle = (getPhotoTitle(p) || 'darkroom').replace(/[\\/:*?"<>|]/g, '_');
+    const filename = `${safeTitle}.${ext}`;
+    const file = new File([blob], filename, { type: mime });
+    if (lastExportedUrl) URL.revokeObjectURL(lastExportedUrl);
+    lastExportedUrl = URL.createObjectURL(blob);
+    lastExportedFile = file;
+    return { file, url: lastExportedUrl };
+  }
+
+  function triggerBlobDownload(url, filename) {
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename || 'darkroom.jpg';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+
   // In-button Export Progress (0% -> 100% -> ✓ 已保存 -> Screen 08)
   $('btnDoExport').addEventListener('click', () => {
     if (state.exp.running) return;
@@ -2529,6 +2639,7 @@
 
     btn.classList.add('running');
     btn.classList.remove('done');
+    renderEditedPhotoBlob(getActivePhoto()).catch(() => {});
     runProgress(btn,fill,lbl,d);
   });
 
@@ -2537,13 +2648,19 @@
     const e = p.edits;
     const vp = $('expViewport');
     const img = $('expPreviewImg');
-    img.src = p.src;
-    img.style.filter = buildEditsFilter(e);
-    const baseScale = (e.rotate % 180 !== 0 ? 1.48 : 1) * (e.focalZoom || 1);
-    const sx = e.flipped ? -baseScale : baseScale;
-    img.style.transform = (e.rotate || baseScale > 1.001 || e.flipped)
-      ? `rotate(${e.rotate}deg) scale(${sx.toFixed(3)}, ${baseScale.toFixed(3)})`
-      : '';
+    if (lastExportedUrl) {
+      img.src = lastExportedUrl;
+      img.style.filter = '';
+      img.style.transform = '';
+    } else {
+      img.src = p.src;
+      img.style.filter = buildEditsFilter(e);
+      const baseScale = (e.rotate % 180 !== 0 ? 1.48 : 1) * (e.focalZoom || 1);
+      const sx = e.flipped ? -baseScale : baseScale;
+      img.style.transform = (e.rotate || baseScale > 1.001 || e.flipped)
+        ? `rotate(${e.rotate}deg) scale(${sx.toFixed(3)}, ${baseScale.toFixed(3)})`
+        : '';
+    }
 
     if (e.crop === '1-1') {
       vp.style.width = '246px';
@@ -2557,14 +2674,40 @@
     }
 
     vp.querySelectorAll('.local-overlay,.heal-dot').forEach(n=>n.remove());
-    const glow=document.createElement('div');glow.className='local-overlay';vp.append(glow);applyLocalOverlay(glow,e,true);
-    $('healLayer').querySelectorAll('.heal-dot').forEach(n=>vp.append(n.cloneNode(true)));
-    $('expResultFilename').textContent = `${getPhotoTitle(p)}`;
+    if (!lastExportedUrl) {
+      const glow=document.createElement('div');glow.className='local-overlay';vp.append(glow);applyLocalOverlay(glow,e,true);
+      $('healLayer').querySelectorAll('.heal-dot').forEach(n=>vp.append(n.cloneNode(true)));
+    }
+    $('expResultFilename').textContent = lastExportedFile ? lastExportedFile.name : `${getPhotoTitle(p)}`;
     $('expResSize').textContent = getExportSizeLabel();
     $('expResFmt').textContent = state.exp.fmt;
     $('expResQual').textContent = getExportQualLabel();
     $('expResQualRow').classList.toggle('hidden', state.exp.fmt !== 'JPG');
   }
+
+  $('btnSaveToPhone').addEventListener('click', async () => {
+    try {
+      if (!lastExportedFile || !lastExportedUrl) {
+        await renderEditedPhotoBlob(getActivePhoto());
+      }
+      if (lastExportedFile && navigator.canShare && navigator.canShare({ files: [lastExportedFile] })) {
+        await navigator.share({
+          files: [lastExportedFile],
+          title: lastExportedFile.name
+        });
+        showToast(t().saveSuccessToast);
+        return;
+      }
+      triggerBlobDownload(lastExportedUrl, lastExportedFile ? lastExportedFile.name : 'darkroom.jpg');
+      showToast(t().downloadStartToast);
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+      if (lastExportedUrl) {
+        triggerBlobDownload(lastExportedUrl, lastExportedFile ? lastExportedFile.name : 'darkroom.jpg');
+        showToast(t().downloadStartToast);
+      }
+    }
+  });
 
   $('btnExpContinue').onclick=()=>{state.editor.tab='';goScreen('screen-editor')};
   $('btnExpHome').addEventListener('click', () => goScreen('screen-album'));

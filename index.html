@@ -7,8 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=12c" />
-  <link rel="stylesheet" href="./layout.css?v=12c" />
+  <link rel="stylesheet" href="./styles.css?v=12d" />
+  <link rel="stylesheet" href="./layout.css?v=12d" />
   <link rel="preload" href="./light.jpg" as="image" fetchpriority="high" />
 </head>
 <body>
@@ -483,8 +483,14 @@
       </div>
 
       <div class="export-bottom">
-        <button class="btn btn-primary" id="btnExpContinue" data-i18n="continueEdit">继续编辑</button>
-        <button class="btn btn-secondary" id="btnExpHome" data-i18n="backHome">回到主页</button>
+        <button class="btn btn-primary" id="btnSaveToPhone">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span data-i18n="saveToPhone">保存到手机相册</span>
+        </button>
+        <div class="export-sub-btns">
+          <button class="btn btn-secondary" id="btnExpContinue" data-i18n="continueEdit">继续编辑</button>
+          <button class="btn btn-secondary" id="btnExpHome" data-i18n="backHome">回到主页</button>
+        </div>
       </div>
     </section>
 
@@ -657,6 +663,6 @@
     <div class="home-indicator"></div>
   </div>
 
-  <script src="./motion.js?v=12c"></script><script src="./app.js?v=12c"></script>
+  <script src="./motion.js?v=12d"></script><script src="./app.js?v=12d"></script>
 </body>
 </html>
