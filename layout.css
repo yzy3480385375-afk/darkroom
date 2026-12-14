@@ -65,7 +65,7 @@ video.vf-photo{width:100%;height:100%;object-fit:cover;display:block}
 
 
 /* Editor and adjustment states keep the same image anchor. */
-.editor-stage{margin:258px 0 0;height:293px;touch-action:none}
+.editor-stage{margin:258px 0 0;height:293px;background:transparent;touch-action:none}
 .editor-dock{position:absolute;bottom:0;width:100%;margin:0;padding:6px 0 32px;border:0;background:#161616;border-radius:0}
 .editor-meta-bar{position:absolute;bottom:var(--dock-height,96px);width:100%;height:42px;padding:0 20px;transition:bottom .25s var(--ease-ios)}
 #btnCompareOrig{padding:0;font-size:14px;color:#ddd}.status-chip,.status-chip.edited{font-size:13px;background:none;padding:0;color:#bbb}
@@ -104,7 +104,7 @@ video.vf-photo{width:100%;height:100%;object-fit:cover;display:block}
 .slider12::-webkit-slider-thumb{appearance:none;width:24px;height:24px;background:white;border-radius:100%}
 .range-legend{display:flex;justify-content:space-between;font-size:13px;color:#aaa}
 .export-card{margin:134px 20px 0;padding:8px 18px;border:none;border-radius:20px;background:linear-gradient(#101010 260px,transparent 260px)}
-.export-preview{height:244px;border-radius:8px;margin-bottom:27px}
+.export-preview{height:244px;border-radius:8px;margin-bottom:27px;background:transparent}
 .ok-badge,.meta-row span{display:none}.export-fn{font-size:22px;font-weight:500}
 .meta-list{flex-direction:row;gap:6px}.meta-row{padding:0;height:20px;background:none;color:#bbb;font-size:14px}.meta-row strong{font-weight:400}.meta-row+.meta-row:before{content:'·';margin-right:6px}
 .export-bottom{position:absolute;left:20px;right:20px;margin:0;top:544px}
