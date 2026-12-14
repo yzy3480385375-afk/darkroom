@@ -1919,7 +1919,12 @@
     $('btnRedo').disabled = state.editor.redoStack.length === 0;
   }
 
-  function fitViewportAspect(vp, img, crop, maxW, maxH) {
+  function fitViewportAspect(vp, img, crop, maxW, maxH, isEditor = false) {
+    const stage = isEditor ? $('editorStage') : null;
+    if (stage) {
+      stage.style.marginTop = '';
+      stage.style.height = '';
+    }
     if (crop === '1-1') {
       const s = Math.min(maxW, maxH);
       vp.style.width = `${s}px`;
@@ -1934,9 +1939,21 @@
     }
     if (img.naturalWidth > 0 && img.naturalHeight > 0 && img.naturalHeight > img.naturalWidth) {
       const ratio = img.naturalWidth / img.naturalHeight;
-      const w = Math.max(120, Math.min(maxW, Math.round(maxH * ratio)));
-      vp.style.width = `${w}px`;
-      vp.style.height = `${maxH}px`;
+      if (isEditor && stage) {
+        const panelOpen = !!($('screen-editor').dataset.panel || $('screen-editor').classList.contains('sub'));
+        const availH = panelOpen ? 464 : 586;
+        const fullWHeight = Math.round(440 / ratio);
+        const h = Math.min(availH, fullWHeight);
+        const w = Math.min(440, Math.round(h * ratio));
+        stage.style.height = `${h}px`;
+        stage.style.marginTop = `${panelOpen ? 122 : Math.max(122, Math.round((812 - 114 - h) / 2 + 114))}px`;
+        vp.style.width = `${w}px`;
+        vp.style.height = `${h}px`;
+      } else {
+        const w = Math.max(120, Math.min(maxW, Math.round(maxH * ratio)));
+        vp.style.width = `${w}px`;
+        vp.style.height = `${maxH}px`;
+      }
     } else {
       vp.style.width = '';
       vp.style.height = '';
@@ -1948,7 +1965,7 @@
     const e = p.edits;
     const img = $('edImg');
     const vp = $('photoViewport');
-    const applyFit = () => fitViewportAspect(vp, img, state.editor.comparing ? 'orig' : e.crop, 440, 293);
+    const applyFit = () => fitViewportAspect(vp, img, state.editor.comparing ? 'orig' : e.crop, 440, 293, true);
     if (img.getAttribute('src') !== p.src) {
       img.onload = applyFit;
       img.src = p.src;
@@ -2117,7 +2134,7 @@
     });
     document.querySelectorAll('.dock-tab').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.tab === state.editor.tab);
-    });panelMotion(prevPanel);
+    });panelMotion(prevPanel);renderEditorPhoto();
   }
 
   function renderEditorAll() {
