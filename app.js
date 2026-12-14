@@ -99,6 +99,12 @@
       filmOrigDesc: '自然还原',
       filmBw: '黑白',
       filmBwDesc: '高反差银盐',
+      filmCcDesc: '经典正片',
+      filmNcDesc: '经典负片',
+      filmP400Desc: '柔和人像',
+      filmC800Desc: '霓虹夜景',
+      filmGoldDesc: '复古暖阳',
+      filmM200Desc: '柔和灰调',
       camSettings: '拍摄设置',
       gridShort: '九宫格',
       levelShort: '水平仪',
@@ -270,6 +276,12 @@
       filmOrigDesc: '자연스러운 색감',
       filmBw: '흑백',
       filmBwDesc: '고대비 실버',
+      filmCcDesc: '클래식 크롬',
+      filmNcDesc: '클래식 네거티브',
+      filmP400Desc: '소프트 포트레이트',
+      filmC800Desc: '네온 나이트',
+      filmGoldDesc: '빈티지 골드',
+      filmM200Desc: '소프트 모노',
       camSettings: '촬영 설정',
       gridShort: '격자',
       levelShort: '수평계',
@@ -741,14 +753,23 @@
   /* =========================================================================
    * 4. PHOTO CSS FILTER PIPELINE (shared by Camera, Editor, Album, Export)
    * ========================================================================= */
+  const FILM_FILTERS = {
+    TC1: ['contrast(1.06)', 'saturate(1.12)', 'sepia(0.14)'],
+    '黑白': ['grayscale(1)', 'contrast(1.24)'],
+    CC: ['contrast(1.14)', 'saturate(0.86)', 'sepia(0.08)', 'brightness(0.98)'],
+    NC: ['contrast(1.18)', 'saturate(0.92)', 'hue-rotate(-6deg)', 'sepia(0.10)'],
+    P400: ['contrast(0.96)', 'saturate(1.08)', 'sepia(0.12)', 'brightness(1.05)'],
+    C800: ['contrast(1.16)', 'saturate(1.26)', 'hue-rotate(-14deg)', 'brightness(0.96)'],
+    GOLD: ['contrast(1.05)', 'saturate(1.22)', 'sepia(0.24)', 'brightness(1.03)'],
+    M200: ['grayscale(1)', 'contrast(0.96)', 'brightness(1.06)', 'sepia(0.08)']
+  };
+
   function buildEditsFilter(e) {
     const parts = [];
 
     // Camera film base if captured from camera
-    if (e.camFilm === 'TC1') {
-      parts.push('contrast(1.06)', 'saturate(1.12)', 'sepia(0.14)');
-    } else if (e.camFilm === '黑白') {
-      parts.push('grayscale(1)', 'contrast(1.24)');
+    if (e.camFilm && FILM_FILTERS[e.camFilm]) {
+      parts.push(...FILM_FILTERS[e.camFilm]);
     }
 
     // Style preset
@@ -1498,8 +1519,7 @@
     const evContrast = 1 + (c.ev > 0 ? -c.ev * 0.03 : -c.ev * 0.02);
 
     const fParts = [];
-    if (c.film === 'TC1') fParts.push('contrast(1.04)', 'saturate(1.08)', 'sepia(0.12)');
-    else if (c.film === '黑白') fParts.push('grayscale(1)', 'contrast(1.24)');
+    if (FILM_FILTERS[c.film]) fParts.push(...FILM_FILTERS[c.film]);
     fParts.push(`brightness(${totalB.toFixed(3)})`, `contrast(${evContrast.toFixed(3)})`);
     if (c.focusIdx > 0) {
       // Simulate shallow manual focus shift subtly
@@ -1532,7 +1552,7 @@
     $('flashSlash').style.display = c.flash ? 'none' : '';
     $('btnFocal').textContent = String(c.focals[c.focalIdx]);
 
-    const filmText = c.film === 'TC1' ? 'TC1' : (c.film === '黑白' ? t().filmBw : t().filmOrig);
+    const filmText = c.film === '原相' ? t().filmOrig : (c.film === '黑白' ? t().filmBw : c.film);
     $('camFilmLabel').textContent = filmText;
     document.querySelectorAll('#sheetFilm .film-card').forEach((card) => {
       card.classList.toggle('active', card.dataset.film === c.film);

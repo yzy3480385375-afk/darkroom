@@ -7,8 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=12f" />
-  <link rel="stylesheet" href="./layout.css?v=12f" />
+  <link rel="stylesheet" href="./styles.css?v=12g" />
+  <link rel="stylesheet" href="./layout.css?v=12g" />
   <link rel="preload" href="./light.jpg" as="image" fetchpriority="high" />
 </head>
 <body>
@@ -551,6 +551,30 @@
           <img loading="lazy" src="./room.jpg" style="filter:grayscale(1) contrast(1.24)" alt="" />
           <strong data-i18n="filmBw">黑白</strong><small data-i18n="filmBwDesc">高反差银盐</small>
         </button>
+        <button class="film-card" data-film="CC">
+          <img loading="lazy" src="./room.jpg" style="filter:contrast(1.14) saturate(0.86) sepia(0.08) brightness(0.98)" alt="" />
+          <strong>CC</strong><small data-i18n="filmCcDesc">经典正片</small>
+        </button>
+        <button class="film-card" data-film="NC">
+          <img loading="lazy" src="./room.jpg" style="filter:contrast(1.18) saturate(0.92) hue-rotate(-6deg) sepia(0.10)" alt="" />
+          <strong>NC</strong><small data-i18n="filmNcDesc">经典负片</small>
+        </button>
+        <button class="film-card" data-film="P400">
+          <img loading="lazy" src="./room.jpg" style="filter:contrast(0.96) saturate(1.08) sepia(0.12) brightness(1.05)" alt="" />
+          <strong>P400</strong><small data-i18n="filmP400Desc">柔和人像</small>
+        </button>
+        <button class="film-card" data-film="C800">
+          <img loading="lazy" src="./room.jpg" style="filter:contrast(1.16) saturate(1.26) hue-rotate(-14deg) brightness(0.96)" alt="" />
+          <strong>C800</strong><small data-i18n="filmC800Desc">霓虹夜景</small>
+        </button>
+        <button class="film-card" data-film="GOLD">
+          <img loading="lazy" src="./room.jpg" style="filter:contrast(1.05) saturate(1.22) sepia(0.24) brightness(1.03)" alt="" />
+          <strong>GOLD</strong><small data-i18n="filmGoldDesc">复古暖阳</small>
+        </button>
+        <button class="film-card" data-film="M200">
+          <img loading="lazy" src="./room.jpg" style="filter:grayscale(1) contrast(0.96) brightness(1.06) sepia(0.08)" alt="" />
+          <strong>M200</strong><small data-i18n="filmM200Desc">柔和灰调</small>
+        </button>
       </div>
     </div>
 
@@ -663,6 +687,6 @@
     <div class="home-indicator"></div>
   </div>
 
-  <script src="./motion.js?v=12f"></script><script src="./app.js?v=12f"></script>
+  <script src="./motion.js?v=12g"></script><script src="./app.js?v=12g"></script>
 </body>
 </html>
